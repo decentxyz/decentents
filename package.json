@@ -1,4 +1,6 @@
 {
+  "name": "decentents",
+  "version": "0.1.0",
   "dependencies": {
     "@hyperlane-xyz/core": "^5.8.3"
   },
