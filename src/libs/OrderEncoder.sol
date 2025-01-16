@@ -13,7 +13,6 @@ struct OrderData {
     uint256 senderNonce; // needed? 
     uint256 srcChain; // standardizing to 256, to be mapped to lz or hyperlane or decent
     uint256 dstChain; // standardizing to 256, to be mapped to lzId or hyperlaneId or decent
-    uint256 destinationDomain;
     uint32 fillDeadline;
     bytes data; // corresponding data for utb function call
     bool utbOnly; // if utbOnly, must fill order through the utb address
@@ -30,8 +29,8 @@ library OrderEncoder {
         "uint256 amountOut,",
         "uint256 value",
         "uint256 senderNonce,",
-        "uint256 originDomain,",
-        "uint256 destinationDomain,",
+        "uint256 srcChain,",
+        "uint256 dstChain,",
         "uint32 fillDeadline,",
         "bytes data",
         "bool utbOnly)"
