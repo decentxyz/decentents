@@ -15,4 +15,16 @@ library TypeCasts {
         );
         return address(uint160(uint256(_buf)));
     }
+
+    function uint32ToBytes32(uint32 _uint) internal pure returns (bytes32) {
+        return bytes32(uint256(_uint));
+    }
+
+    function bytes32ToUint32(uint32 _buf) internal pure returns (uint32) {
+        require(
+            uint256(_buf) <= uint256(type(uint32).max),
+            "TypeCasts: bytes32ToUint32 overflow"
+        );
+        return uint32(uint256(_buf));
+    }
 }
