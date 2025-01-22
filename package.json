@@ -2,7 +2,8 @@
   "name": "decentents",
   "version": "0.1.0",
   "dependencies": {
-    "@hyperlane-xyz/core": "^5.8.3"
+    "@hyperlane-xyz/core": "^5.8.3",
+    "@uniswap/permit2": "github:Uniswap/permit2"
   },
   "packageManager": "npm@11.0.0"
 }
