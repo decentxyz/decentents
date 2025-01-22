@@ -20,7 +20,7 @@ library TypeCasts {
         return bytes32(uint256(_uint));
     }
 
-    function bytes32ToUint32(uint32 _buf) internal pure returns (uint32) {
+    function bytes32ToUint32(bytes32 _buf) internal pure returns (uint32) {
         require(
             uint256(_buf) <= uint256(type(uint32).max),
             "TypeCasts: bytes32ToUint32 overflow"
