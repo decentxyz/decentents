@@ -9,6 +9,7 @@ contract MessagingRouter is OwnableUpgradeable {
     error RouterAlreadyExists();
 
     mapping(uint256 chainId => address _defaultMessagingRouter) private _defaultMessagingRouter;
+    mapping(address approvedRouters => bool) private _approvedRouter;
 
     // needs to be only owner
     function addDefaultMessenger(uint256 chainId, address defaultMessenger) public onlyOwner {
@@ -29,6 +30,19 @@ contract MessagingRouter is OwnableUpgradeable {
     function deleteDefaultMessenger(uint256 chainId) public onlyOwner {
         if (_defaultMessagingRouter[chainId] == address(0)) revert NoRouterFound();
         delete _defaultMessagingRouter[chainId];
-    
+    }
+
+    function addApprovedRouter(address approvedRouter) public onlyOwner {
+        if (_approvedRouter[approvedRouter]) revert RouterAlreadyExists();
+        _approvedRouter[approvedRouter] = true;
+    }
+
+    function deleteApprovedRouter(address approvedRouter) public onlyOwner {
+        if (_approvedRouter[approvedRouter] == false) revert NoRouterFound();
+        delete _approvedRouter[approvedRouter];
+    }
+
+    function isApprovedRouter(address approvedRouter) public view returns (bool) {
+        return _approvedRouter[approvedRouter];
     }
 }

@@ -28,6 +28,8 @@ contract Decent7683 is Base7683 {
 
     error InvalidOrderOrigin();
 
+    error OnlyApprovedRouter(address router);
+
     // ============ Modifiers ============
 
     // ============ Constructor ============
@@ -48,13 +50,13 @@ contract Decent7683 is Base7683 {
 
     // ============ Internal Functions ============
 
-    // TODO: need to have a check here that its coming from an approved router
     function handleMessageRecieved(
         bool _settle,
         bytes32[] memory _orderIds,
         bytes[] memory _ordersFillerData,
         uint256 _msgOriginChainId
     ) public {
+        if (!isApprovedRouter(msg.sender)) revert OnlyApprovedRouter(msg.sender);
         for (uint i = 0; i < _orderIds.length; i++) {
             // check if the order is opened to ensure it belongs to this domain, skip otherwise
             if (orderStatus[_orderIds[i]] != OrderStatus.OPENED) continue;
