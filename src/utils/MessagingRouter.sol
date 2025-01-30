@@ -11,6 +11,8 @@ contract MessagingRouter is OwnableUpgradeable {
     mapping(uint256 chainId => address _defaultMessagingRouter) private _defaultMessagingRouter;
     mapping(address approvedRouters => bool) private _approvedRouter;
 
+    uint256[48] private __GAP;
+
     // needs to be only owner
     function addDefaultMessenger(uint256 chainId, address defaultMessenger) public onlyOwner {
         if (_defaultMessagingRouter[chainId] != address(0)) revert RouterAlreadyExists();

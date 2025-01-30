@@ -60,7 +60,7 @@ abstract contract Base7683 is MessagingRouter, IOriginSettler, IDestinationSettl
 
     // ============ Upgrade Gap ============
 
-    uint256[47] private __GAP;
+    uint256[46] private __GAP;
 
     // ============ Events ============
 
@@ -425,6 +425,4 @@ abstract contract Base7683 is MessagingRouter, IOriginSettler, IDestinationSettl
      * revert if it does not exist
     */
     function _mustHaveRemoteCounterpart(uint256 chainId) internal view virtual returns (bytes32);
-
-    // function _quoteMessage(bytes32[] memory _orderIds) internal view virtual returns (uint256 value);
 }
