@@ -10,7 +10,7 @@ abstract contract BaseMessenger is IMessenger {
         _;
     }
 
-    address immutable hub7683;
+    address public immutable hub7683;
 
     constructor(address _hub7683) {
         hub7683 = _hub7683;
