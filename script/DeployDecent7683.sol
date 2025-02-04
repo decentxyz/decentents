@@ -75,7 +75,6 @@ contract DeployHyperlaneMessenger is DecentScript {
         address mailbox = getMailbox(chainId);
         address hub7683 = getRouterProxy(chainId);
         address routerOwner = getRouterOwner();
-        console2.log('router owner', routerOwner);
         uint32[] memory domains = getDomains(chainId);
         uint256[] memory chainIds = getChainIds(chainId);
         bytes32[] memory routers = getRouters(chainId);
