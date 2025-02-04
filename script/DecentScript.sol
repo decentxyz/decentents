@@ -13,21 +13,26 @@ import {Decent7683} from "../src/Decent7683.sol";
 import {HyperlaneMessenger} from "../src/messengers/HyperlaneMessenger.sol";
 
 struct DecentChainData {
-    string name;
-    address router_Proxy;
-    address implementation;
-    address proxyAdmin;
-    address mailbox;
-    uint32 domain;
     uint256 chainId;
+    uint32 domain;
+    address implementation;
+    address mailbox;
+    MessengerData[] messengers;
+    string name;
+    address proxyAdmin;
+    address routerProxy;
+}
+
+struct MessengerData {
+    address implementation;
+    address messengerName;
+    address messengerProxy;
 }
 
 struct Deployment {
     address PROXY_ADMIN_OWNER;
     address ROUTER_OWNER;
     DecentChainData[] chainData; 
-    string[] chains;
-
 }
 
 /// @dev See the Solidity Scripting tutorial: https://book.getfoundry.sh/tutorials/solidity-scripting
@@ -43,8 +48,8 @@ contract DecentScript is Script {
 
     function getDomains() public view returns (uint32[] memory domains) {
         Deployment memory deployment = readDeployments();
-        uint256 length = deployment.chains.length;
-        domains = new uint32[](deployment.chains.length);
+        uint256 length = deployment.chainData.length;
+        domains = new uint32[](length);
         for (uint i = 0; i < length; i++) {
             DecentChainData memory chainData = deployment.chainData[i];
             domains[i] = chainData.domain;
@@ -53,27 +58,60 @@ contract DecentScript is Script {
 
     function getRouters() public view returns (bytes32[] memory routers) {
         Deployment memory deployment = readDeployments();
-        uint256 length = deployment.chains.length;
-        routers = new bytes32[](deployment.chains.length);
+        uint256 length = deployment.chainData.length;
+        routers = new bytes32[](length);
         for (uint i = 0; i < length; i++) {
             DecentChainData memory chainData = deployment.chainData[i];
-            routers[i] = TypeCasts.addressToBytes32(chainData.router_Proxy);
+            routers[i] = TypeCasts.addressToBytes32(chainData.routerProxy);
         }
     }
 
     function getChainIds() public view returns (uint256[] memory chainIds) {
         Deployment memory deployment = readDeployments();
-        uint256 length = deployment.chains.length;
-        chainIds = new uint256[](deployment.chains.length);
+        uint256 length = deployment.chainData.length;
+        chainIds = new uint256[](length);
         for (uint i = 0; i < length; i++) {
             DecentChainData memory chainData = deployment.chainData[i];
             chainIds[i] = chainData.chainId;
         }
     }
 
+    function getDomains(uint256 chainId) public view returns (uint32[] memory domains) {
+        Deployment memory deployment = readDeployments();
+        uint256 length = deployment.chainData.length;
+        domains = new uint32[](length - 1);
+        for (uint i = 0; i < length; i++) {
+            DecentChainData memory chainData = deployment.chainData[i];
+            if (chainData.chainId == chainId) continue;
+            domains[i] = chainData.domain;
+        }
+    }
+
+    function getRouters(uint256 chainId) public view returns (bytes32[] memory routers) {
+        Deployment memory deployment = readDeployments();
+        uint256 length = deployment.chainData.length;
+        routers = new bytes32[](length - 1);
+        for (uint i = 0; i < length; i++) {
+            DecentChainData memory chainData = deployment.chainData[i];
+            if (chainData.chainId == chainId) continue;
+            routers[i] = TypeCasts.addressToBytes32(chainData.routerProxy);
+        }
+    }
+
+    function getChainIds(uint256 chainId) public view returns (uint256[] memory chainIds) {
+        Deployment memory deployment = readDeployments();
+        uint256 length = deployment.chainData.length;
+        chainIds = new uint256[](length - 1);
+        for (uint i = 0; i < length; i++) {
+            DecentChainData memory chainData = deployment.chainData[i];
+            if (chainData.chainId == chainId) continue;
+            chainIds[i] = chainData.chainId;
+        }
+    }
+
     function getMailbox(uint256 chainId) public view returns (address) {
         Deployment memory deployment = readDeployments();
-        for (uint i = 0; i < deployment.chains.length; i++) {
+        for (uint i = 0; i < deployment.chainData.length; i++) {
             if (deployment.chainData[i].chainId == chainId) {
                 return deployment.chainData[i].mailbox;
             }
@@ -81,11 +119,21 @@ contract DecentScript is Script {
         revert("no mailbox found");
     }
 
-    function getHub(uint256 chainId) public view returns (address) {
+    function getRouterProxy(uint256 chainId) public view returns (address) {
         Deployment memory deployment = readDeployments();
-        for (uint i = 0; i < deployment.chains.length; i++) {
+        for (uint i = 0; i < deployment.chainData.length; i++) {
             if (deployment.chainData[i].chainId == chainId) {
-                return deployment.chainData[i].router_Proxy;
+                return deployment.chainData[i].routerProxy;
+            }
+        }
+        revert("no hub found");
+    }
+
+    function getProxyAdmin(uint256 chainId) public view returns (address) {
+        Deployment memory deployment = readDeployments();
+        for (uint i = 0; i < deployment.chainData.length; i++) {
+            if (deployment.chainData[i].chainId == chainId) {
+                return deployment.chainData[i].proxyAdmin;
             }
         }
         revert("no hub found");
