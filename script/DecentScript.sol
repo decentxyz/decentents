@@ -80,10 +80,12 @@ contract DecentScript is Script {
         Deployment memory deployment = readDeployments();
         uint256 length = deployment.chainData.length;
         domains = new uint32[](length - 1);
+        uint j = 0;
         for (uint i = 0; i < length; i++) {
             DecentChainData memory chainData = deployment.chainData[i];
             if (chainData.chainId == chainId) continue;
-            domains[i] = chainData.domain;
+            domains[j] = chainData.domain;
+            j++;
         }
     }
 
@@ -91,10 +93,12 @@ contract DecentScript is Script {
         Deployment memory deployment = readDeployments();
         uint256 length = deployment.chainData.length;
         routers = new bytes32[](length - 1);
+        uint j = 0;
         for (uint i = 0; i < length; i++) {
             DecentChainData memory chainData = deployment.chainData[i];
             if (chainData.chainId == chainId) continue;
-            routers[i] = TypeCasts.addressToBytes32(chainData.routerProxy);
+            routers[j] = TypeCasts.addressToBytes32(chainData.routerProxy);
+            j++;
         }
     }
 
@@ -102,10 +106,12 @@ contract DecentScript is Script {
         Deployment memory deployment = readDeployments();
         uint256 length = deployment.chainData.length;
         chainIds = new uint256[](length - 1);
+        uint j = 0;
         for (uint i = 0; i < length; i++) {
             DecentChainData memory chainData = deployment.chainData[i];
             if (chainData.chainId == chainId) continue;
-            chainIds[i] = chainData.chainId;
+            chainIds[j] = chainData.chainId;
+            j++;
         }
     }
 
