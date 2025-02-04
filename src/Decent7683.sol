@@ -46,7 +46,10 @@ contract Decent7683 is Base7683 {
     //  * @param _interchainSecurityModule The address of the local ISM contract
     //  * @param _owner The address with owner privileges
     //  */
-    function initialize() external initializer {}
+    function initialize(address owner) external initializer {
+        __Ownable_init();
+        _transferOwnership(owner);
+    }
 
     // ============ Internal Functions ============
 
