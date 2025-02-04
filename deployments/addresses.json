@@ -4,13 +4,17 @@
   "chainData": [
     {
       "name": "arbitrum",
-      "routerProxy": "0x0000000000000000000000000000000000000000",
-      "implementation": "0x0000000000000000000000000000000000000000",
-      "proxyAdmin": "0x0000000000000000000000000000000000000000",
+      "routerProxy": "0x74a3823B7384Ad16B09cdc3F598A399C486fD237",
+      "implementation": "0xe96d81153730506d1D1276aeD1E33e5470Fe1E90",
+      "proxyAdmin": "0xb88B9C6c6a03753BF05332aafD57fD127eF32C9a",
       "mailbox": "0x979Ca5202784112f4738403dBec5D0F3B9daabB9",
       "domain": 42161,
       "chainId": 42161,
-      "messengers": []
+      "messengers": [{
+        "messengerName": "hyperlane",
+        "implementation": "0x6f3888fCf354A0b0455BBa7C13F90F5B61cD1A27",
+        "routerProxy": "0x43f86cFe026d654Ab6AC3F20Ed86b81Fc73F4429"
+      }]
   },
   {
     "name": "base",
