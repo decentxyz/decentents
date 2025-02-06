@@ -16,7 +16,7 @@ import {
     IOriginSettler,
     IDestinationSettler
 } from "./ERC7683/IERC7683.sol";
-import { OrderData, OrderEncoder } from "./libs/OrderEncoder.sol";
+import { OrderData, UtbOrderParams, OrderEncoder } from "./libs/OrderEncoder.sol";
 
 abstract contract Base7683 is MessagingRouter, IOriginSettler, IDestinationSettler {
     // ============ Libraries ============
@@ -84,6 +84,8 @@ abstract contract Base7683 is MessagingRouter, IOriginSettler, IDestinationSettl
     error OrderFillNotExpired();
     error InvalidDomain();
     error InvalidSender();
+    error InvalidFill();
+    error FillCallFailed();
 
     // ============ Constructor ============
 
@@ -128,7 +130,7 @@ abstract contract Base7683 is MessagingRouter, IOriginSettler, IDestinationSettl
     /// @dev To be called by the user
     /// @dev This method must emit the Open event
     /// @param order The OnchainCrossChainOrder definition
-    function open(OnchainCrossChainOrder calldata order) external {
+    function open(OnchainCrossChainOrder calldata order) external payable {
         (ResolvedCrossChainOrder memory resolvedOrder, OrderData memory orderData) = _resolvedOrder(
             order.orderDataType,
             msg.sender,
@@ -143,9 +145,11 @@ abstract contract Base7683 is MessagingRouter, IOriginSettler, IDestinationSettl
         orderStatus[orderId] = OrderStatus.OPENED;
         senderNonce[msg.sender] += 1;
 
-        IERC20(TypeCasts.bytes32ToAddress(orderData.inputToken)).safeTransferFrom(
-            msg.sender, address(this), orderData.amountIn
-        );
+        if (TypeCasts.bytes32ToAddress(orderData.inputToken) != address(0)) {
+            IERC20(TypeCasts.bytes32ToAddress(orderData.inputToken)).safeTransferFrom(
+                msg.sender, address(this), orderData.amountIn
+            );
+        }
 
         emit Open(orderId, resolvedOrder);
     }
@@ -190,7 +194,7 @@ abstract contract Base7683 is MessagingRouter, IOriginSettler, IDestinationSettl
     /// @param _originData Data emitted on the origin to parameterize the fill
     /// @param _fillerData Data provided by the filler to inform the fill or express their preferences. It should
     /// contain the bytes32 encoded address of the receiver which is the used at settlement time
-    function fill(bytes32 _orderId, bytes calldata _originData, bytes calldata _fillerData) external virtual {
+    function fill(bytes32 _orderId, bytes calldata _originData, bytes calldata _fillerData) external virtual payable {
         OrderData memory orderData = OrderEncoder.decode(_originData);
 
         if (_orderId != _getOrderId(orderData)) revert InvalidOrderId();
@@ -205,9 +209,33 @@ abstract contract Base7683 is MessagingRouter, IOriginSettler, IDestinationSettl
 
         emit Filled(_orderId, _originData, _fillerData);
 
-        IERC20(TypeCasts.bytes32ToAddress(orderData.outputToken)).safeTransferFrom(
-            msg.sender, TypeCasts.bytes32ToAddress(orderData.recipient), orderData.amountOut
-        );
+        UtbOrderParams memory utbOrderParams = OrderEncoder.decodeUtbParams(orderData.data);
+        (bool useCustomRoute, ) = abi.decode(_fillerData, (bool, bytes32));
+        if (useCustomRoute) {
+            if (utbOrderParams.utbOnly) revert InvalidFill();
+            address recipient = TypeCasts.bytes32ToAddress(orderData.recipient);
+            address outputToken = TypeCasts.bytes32ToAddress(orderData.outputToken);
+            if (outputToken == address(0)) {
+                _callOrRevert(recipient, "", orderData.amountOut);
+                //  recipient.call{value: orderData.amountOut}("");
+            } else {
+                IERC20(outputToken).safeTransferFrom(msg.sender, recipient, orderData.amountOut);
+            }
+        }
+        else {
+            address paymentToken = TypeCasts.bytes32ToAddress(utbOrderParams.paymentToken);
+            address utb = TypeCasts.bytes32ToAddress(utbOrderParams.utb);
+            if (paymentToken != address(0)) {
+                IERC20(paymentToken).safeTransferFrom(msg.sender, address(this), utbOrderParams.value);
+                IERC20(paymentToken).approve(utb, utbOrderParams.value);
+                _callOrRevert(utb, utbOrderParams.callData, 0);
+                // utb.call(utbOrderParams.callData);
+            }
+            else {
+                _callOrRevert(utb, utbOrderParams.callData, utbOrderParams.value);
+                // utb.call{value: utbOrderParams.value}(utbOrderParams.callData);
+            }
+        }
     }
 
     function settle(bytes32[] calldata _orderIds) external virtual payable {
@@ -381,9 +409,14 @@ abstract contract Base7683 is MessagingRouter, IOriginSettler, IDestinationSettl
 
         emit Settled(_orderId, receiver);
 
-        IERC20(TypeCasts.bytes32ToAddress(orderData.inputToken)).safeTransfer(
-            receiver, orderData.amountIn
-        );
+        // refund order
+        address inputToken = TypeCasts.bytes32ToAddress(orderData.inputToken);
+        if (inputToken == address(0)) {
+            _callOrRevert(receiver, "", orderData.amountIn);
+            // receiver.call{value: orderData.amountIn}("");
+        } else {
+            IERC20(inputToken).safeTransfer(receiver, orderData.amountIn);
+        }
     }
 
     /**
@@ -402,9 +435,14 @@ abstract contract Base7683 is MessagingRouter, IOriginSettler, IDestinationSettl
 
         emit Refunded(_orderId, orderSender);
         
-        IERC20(TypeCasts.bytes32ToAddress(orderData.inputToken)).safeTransfer(
-            orderSender, orderData.amountIn
-        );
+        // refund order
+        address inputToken = TypeCasts.bytes32ToAddress(orderData.inputToken);
+        if (inputToken == address(0)) {
+            _callOrRevert(orderSender, "", orderData.amountIn);
+            // orderSender.call{value: orderData.amountIn}("");
+        } else {
+            IERC20(inputToken).safeTransfer(orderSender, orderData.amountIn);
+        }
     }
 
     // /**
@@ -425,4 +463,9 @@ abstract contract Base7683 is MessagingRouter, IOriginSettler, IDestinationSettl
      * revert if it does not exist
     */
     function _mustHaveRemoteCounterpart(uint256 chainId) internal view virtual returns (bytes32);
+
+    function _callOrRevert(address to, bytes memory callData, uint256 amount) internal {
+        (bool sucess, ) = to.call{value: amount}(callData);
+        if (!sucess) revert FillCallFailed();
+    }
 }
