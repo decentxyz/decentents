@@ -22,7 +22,7 @@ contract DeployDecent7683 is DecentScript {
         uint256 deployerPrivateKey = vm.envUint("DEPLOYER_PK");
 
         // string memory ROUTER_SALT = vm.envString("DECENT7683_SALT");
-        string memory ROUTER_SALT = 'acdc';
+        string memory ROUTER_SALT = 'qwerty';
         // address permit2 = vm.envAddress("PERMIT2");
         address permit2 = 0x000000000022D473030F116dDEE9F6B43aC78BA3;
         // address proxyAdminOwner = vm.envOr("PROXY_ADMIN_OWNER", address(0));
@@ -71,7 +71,7 @@ contract DeployHyperlaneMessenger is DecentScript {
     function run() public {
         uint256 deployerPrivateKey = vm.envUint("DEPLOYER_PK");
         uint256 chainId = block.chainid;
-        string memory HYP_MESSENGER_SALT = "acdc";
+        string memory HYP_MESSENGER_SALT = "qwerty";
         address mailbox = getMailbox(chainId);
         address hub7683 = getRouterProxy(chainId);
         address routerOwner = getRouterOwner();
@@ -99,7 +99,7 @@ contract DeployHyperlaneMessenger is DecentScript {
             gasConfigs[i] = GasRouter.GasRouterConfig(domains[i], 1070688);
             HyperlaneMessenger(address(proxy)).addDomain(chainIds[i], domains[i]);
             // can comment out if want to, tldr is will make this the default messenger for the chains
-            // Decent7683(hub7683).addDefaultMessenger(chainIds[i], address(proxy));
+            Decent7683(hub7683).addDefaultMessenger(chainIds[i], address(proxy));
         }
 
         HyperlaneMessenger(address(proxy)).enrollRemoteRouters(domains, routers);
