@@ -22,7 +22,7 @@ contract DeployGateway is DecentScript {
         uint256 deployerPrivateKey = vm.envUint("DEPLOYER_PK");
 
         // string memory ROUTER_SALT = vm.envString("GhostGateway_SALT");
-        string memory ROUTER_SALT = 'qwerty';
+        string memory ROUTER_SALT = 'ghost';
         // address permit2 = vm.envAddress("PERMIT2");
         address permit2 = 0x000000000022D473030F116dDEE9F6B43aC78BA3;
         // address proxyAdminOwner = vm.envOr("PROXY_ADMIN_OWNER", address(0));
@@ -71,7 +71,7 @@ contract DeployHyperlaneMessenger is DecentScript {
     function run() public {
         uint256 deployerPrivateKey = vm.envUint("DEPLOYER_PK");
         uint256 chainId = block.chainid;
-        string memory HYP_MESSENGER_SALT = "qwerty";
+        string memory HYP_MESSENGER_SALT = "ghost";
         address mailbox = getMailbox(chainId);
         address hub7683 = getRouterProxy(chainId);
         address routerOwner = getRouterOwner();
@@ -109,8 +109,8 @@ contract DeployHyperlaneMessenger is DecentScript {
         vm.stopBroadcast();
 
         // solhint-disable-next-line no-console
-        console2.log("Router Proxy:", address(proxy));
         console2.log("Implementation:", routerImpl);
+        console2.log("MessengerProxy:", address(proxy));
         console2.log("ProxyAdmin:", proxyAdminAddress);
     }
 }
