@@ -50,7 +50,7 @@ abstract contract Base7683 is MessagingRouter, IOriginSettler, IDestinationSettl
     
     // ============ Public Storage ============
 
-    mapping(address sender => uint256 nonce) public senderNonce;
+    // mapping(address sender => uint256 nonce) public senderNonce;
 
     mapping(bytes32 orderId => OrderData orderData) public orders;
 
@@ -80,7 +80,7 @@ abstract contract Base7683 is MessagingRouter, IOriginSettler, IDestinationSettl
     error OrderFillExpired();
     error InvalidOrderDomain();
     error InvalidOrderStatus();
-    error InvalidSenderNonce();
+    // error InvalidSenderNonce();
     error OrderFillNotExpired();
     error InvalidDomain();
     error InvalidSender();
@@ -119,7 +119,7 @@ abstract contract Base7683 is MessagingRouter, IOriginSettler, IDestinationSettl
 
         orders[orderId] = orderData;
         orderStatus[orderId] = OrderStatus.OPENED;
-        senderNonce[order.user] += 1;
+        // senderNonce[order.user] += 1;
 
         _permitTransferFrom(order, signature, address(this));
 
@@ -143,7 +143,7 @@ abstract contract Base7683 is MessagingRouter, IOriginSettler, IDestinationSettl
 
         orders[orderId] = orderData;
         orderStatus[orderId] = OrderStatus.OPENED;
-        senderNonce[msg.sender] += 1;
+        // senderNonce[msg.sender] += 1;
 
         if (TypeCasts.bytes32ToAddress(orderData.inputToken) != address(0)) {
             IERC20(TypeCasts.bytes32ToAddress(orderData.inputToken)).safeTransferFrom(
@@ -321,7 +321,6 @@ abstract contract Base7683 is MessagingRouter, IOriginSettler, IDestinationSettl
 
         if (orderData.srcChain != block.chainid) revert InvalidOriginDomain(orderData.srcChain);
         if (orderData.sender != TypeCasts.addressToBytes32(_sender)) revert InvalidSender();
-        if (orderData.senderNonce != senderNonce[_sender]) revert InvalidSenderNonce();
         bytes32 destinationSettler = _mustHaveRemoteCounterpart(orderData.dstChain);
 
         // enforce fillDeadline into orderData

@@ -4,7 +4,7 @@ pragma solidity 0.8.25;
 struct OrderData {
     bytes32 sender; // zero address if can be filled by anyone; otherwise check for target relayer
     bytes32 recipient; // recipient address
-    bytes32 inputToken;
+    bytes32 inputToken; // input token for order (note, this is the escrow token and not necessarily the user starting token)
     bytes32 outputToken;
     uint256 amountIn;
     uint256 amountOut;
@@ -18,6 +18,7 @@ struct UtbOrderParams {
     bytes32 utb; // utb address, needed for tx execution
     bytes32 paymentToken; // token needed for utb call
     uint256 value; // msg.value or approval amount
+    bytes4 appId; // appId for call
     bytes callData; // calldata for utb call
     bool utbOnly; // if utbOnly, must fill order through the utb address
 }
@@ -31,7 +32,6 @@ library OrderEncoder {
         "bytes32 outputToken,",
         "uint256 amountIn,",
         "uint256 amountOut,",
-        "uint256 senderNonce,",
         "uint256 srcChain,",
         "uint256 dstChain,",
         "uint32 fillDeadline,",
