@@ -5,7 +5,7 @@ import {GasRouter} from "@hyperlane-xyz/client/GasRouter.sol";
 import {BaseMessenger} from "./BaseMessenger.sol";
 import { TypeCasts } from "../libs/TypeCasts.sol";
 import {Router7683Message} from "../libs/Route7683Message.sol";
-import {Decent7683} from "../Decent7683.sol";
+import {GhostGateway} from "../GhostGateway.sol";
 
 contract HyperlaneMessenger is GasRouter, BaseMessenger {
     mapping(uint256 chainId => uint32 domain) internal chainIdToDomain;
@@ -83,7 +83,7 @@ contract HyperlaneMessenger is GasRouter, BaseMessenger {
             bytes[] memory _ordersFillerData
         ) = Router7683Message.decode(_message);
         uint256 _originChainId = domainToChainId[_origin];
-        Decent7683(hub7683).handleMessageRecieved(_settle, _orderIds, _ordersFillerData, _originChainId);
+        GhostGateway(hub7683).handleMessageRecieved(_settle, _orderIds, _ordersFillerData, _originChainId);
     }
 
     function addDomain(uint256 chainId, uint32 domain) public onlyOwner {

@@ -9,7 +9,7 @@ import {GasRouter} from "@hyperlane-xyz/client/GasRouter.sol";
 import {TransparentUpgradeableProxy} from "@openzeppelin/contracts/proxy/transparent/TransparentUpgradeableProxy.sol";
 import {ProxyAdmin} from "@openzeppelin/contracts/proxy/transparent/ProxyAdmin.sol";
 
-import {Decent7683} from "../src/Decent7683.sol";
+import {GhostGateway} from "../src/GhostGateway.sol";
 import {HyperlaneMessenger} from "../src/messengers/HyperlaneMessenger.sol";
 
 struct DecentChainData {
