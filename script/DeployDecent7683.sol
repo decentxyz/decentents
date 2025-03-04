@@ -8,7 +8,7 @@ import {TypeCasts} from "@hyperlane-xyz/libs/TypeCasts.sol";
 import {GasRouter} from "@hyperlane-xyz/client/GasRouter.sol";
 import {TransparentUpgradeableProxy} from "@openzeppelin/contracts/proxy/transparent/TransparentUpgradeableProxy.sol";
 
-import {Decent7683} from "../src/Decent7683.sol";
+import {GhostGateway} from "../src/GhostGateway.sol";
 import {HyperlaneMessenger} from "../src/messengers/HyperlaneMessenger.sol";
 import {OwnableProxyAdmin} from "./OwnableProxyAdmin.sol";
 import {ProxyAdmin} from "@openzeppelin/contracts/proxy/transparent/ProxyAdmin.sol";
@@ -16,12 +16,12 @@ import {ProxyAdmin} from "@openzeppelin/contracts/proxy/transparent/ProxyAdmin.s
 
 
 /// @dev See the Solidity Scripting tutorial: https://book.getfoundry.sh/tutorials/solidity-scripting
-// forge script script/DeployDecent7683.sol:DeployDecent7683 --chain base --rpc-url $BASE_RPC_URL --etherscan-api-key $BASESCAN_API_KEY --broadcast --verify -vvvv
-contract DeployDecent7683 is DecentScript {
+// forge script script/DeployGhostGateway.sol:DeployGhostGateway --chain base --rpc-url $BASE_RPC_URL --etherscan-api-key $BASESCAN_API_KEY --broadcast --verify -vvvv
+contract DeployGateway is DecentScript {
     function run() public {
         uint256 deployerPrivateKey = vm.envUint("DEPLOYER_PK");
 
-        // string memory ROUTER_SALT = vm.envString("DECENT7683_SALT");
+        // string memory ROUTER_SALT = vm.envString("GhostGateway_SALT");
         string memory ROUTER_SALT = 'qwerty';
         // address permit2 = vm.envAddress("PERMIT2");
         address permit2 = 0x000000000022D473030F116dDEE9F6B43aC78BA3;
@@ -35,11 +35,11 @@ contract DeployDecent7683 is DecentScript {
 
         ProxyAdmin proxyAdmin = new OwnableProxyAdmin{salt: keccak256(abi.encode(ROUTER_SALT))}(proxyAdminOwner);
 
-        address routerImpl = address(new Decent7683{salt: keccak256(abi.encode(ROUTER_SALT))}(permit2));
+        address routerImpl = address(new GhostGateway{salt: keccak256(abi.encode(ROUTER_SALT))}(permit2));
         TransparentUpgradeableProxy proxy = new TransparentUpgradeableProxy{salt: keccak256(abi.encode(ROUTER_SALT))}(
             routerImpl,
             address(proxyAdmin),
-            abi.encodeWithSelector(Decent7683.initialize.selector, routerOwner)
+            abi.encodeWithSelector(GhostGateway.initialize.selector, routerOwner)
         );
 
         vm.stopBroadcast();
@@ -61,7 +61,7 @@ contract ConnectHyperlaneMessenger is DecentScript {
         address defaultMessenger = 0x7A9b634eEC15757484479cf4E4Aa5F1a8E06eD4d;
         vm.startBroadcast(deployerPrivateKey);
         for (uint256 i = 0; i < chainIds.length; i++) {
-            Decent7683(routerProxy).addDefaultMessenger(chainIds[i], defaultMessenger);
+            GhostGateway(routerProxy).addDefaultMessenger(chainIds[i], defaultMessenger);
         }
         vm.stopBroadcast();
     }
@@ -99,7 +99,7 @@ contract DeployHyperlaneMessenger is DecentScript {
             gasConfigs[i] = GasRouter.GasRouterConfig(domains[i], 1070688);
             HyperlaneMessenger(address(proxy)).addDomain(chainIds[i], domains[i]);
             // can comment out if want to, tldr is will make this the default messenger for the chains
-            Decent7683(hub7683).addDefaultMessenger(chainIds[i], address(proxy));
+            GhostGateway(hub7683).addDefaultMessenger(chainIds[i], address(proxy));
         }
 
         HyperlaneMessenger(address(proxy)).enrollRemoteRouters(domains, routers);

@@ -217,7 +217,6 @@ abstract contract Base7683 is MessagingRouter, IOriginSettler, IDestinationSettl
             address outputToken = TypeCasts.bytes32ToAddress(orderData.outputToken);
             if (outputToken == address(0)) {
                 _callOrRevert(recipient, "", orderData.amountOut);
-                //  recipient.call{value: orderData.amountOut}("");
             } else {
                 IERC20(outputToken).safeTransferFrom(msg.sender, recipient, orderData.amountOut);
             }
@@ -229,11 +228,9 @@ abstract contract Base7683 is MessagingRouter, IOriginSettler, IDestinationSettl
                 IERC20(paymentToken).safeTransferFrom(msg.sender, address(this), utbOrderParams.value);
                 IERC20(paymentToken).approve(utb, utbOrderParams.value);
                 _callOrRevert(utb, utbOrderParams.callData, 0);
-                // utb.call(utbOrderParams.callData);
             }
             else {
                 _callOrRevert(utb, utbOrderParams.callData, utbOrderParams.value);
-                // utb.call{value: utbOrderParams.value}(utbOrderParams.callData);
             }
         }
     }

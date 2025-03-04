@@ -8,7 +8,7 @@ import {EnumerableMap} from "@openzeppelin/contracts/utils/structs/EnumerableMap
 import {TypeCasts} from "./libs/TypeCasts.sol";
 import {IMessenger} from "./messengers/IMessenger.sol";
 
-contract Decent7683 is Base7683 {
+contract GhostGateway is Base7683 {
     using EnumerableMap for EnumerableMap.UintToAddressMap;
     // ============ Libraries ============
 

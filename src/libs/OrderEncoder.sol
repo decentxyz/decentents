@@ -8,7 +8,6 @@ struct OrderData {
     bytes32 outputToken;
     uint256 amountIn;
     uint256 amountOut;
-    uint256 senderNonce; // needed? 
     uint256 srcChain; // standardizing to 256, to be mapped to lz or hyperlane or decent
     uint256 dstChain; // standardizing to 256, to be mapped to lzId or hyperlaneId or decent
     uint32 fillDeadline;
