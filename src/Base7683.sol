@@ -74,13 +74,11 @@ abstract contract Base7683 is MessagingRouter, IOriginSettler, IDestinationSettl
 
     error OrderOpenExpired();
     error InvalidOrderType(bytes32 orderType);
-    error InvalidSenderNonc();
     error InvalidOriginDomain(uint256 originDomain);
     error InvalidOrderId();
     error OrderFillExpired();
     error InvalidOrderDomain();
     error InvalidOrderStatus();
-    // error InvalidSenderNonce();
     error OrderFillNotExpired();
     error InvalidDomain();
     error InvalidSender();
