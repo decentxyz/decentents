@@ -2,7 +2,7 @@
 pragma solidity 0.8.25;
 
 struct OrderData {
-    bytes32 sender; // zero address if can be filled by anyone; otherwise check for target relayer
+    bytes32 sender;
     bytes32 recipient; // recipient address
     bytes32 inputToken; // input token for order (note, this is the escrow token and not necessarily the user starting token)
     bytes32 outputToken;
@@ -11,6 +11,7 @@ struct OrderData {
     uint256 srcChain; // standardizing to 256, to be mapped to lz or hyperlane or decent
     uint256 dstChain; // standardizing to 256, to be mapped to lzId or hyperlaneId or decent
     uint32 fillDeadline;
+    bytes32[] fillers; // empty if can be filled by anyone
     bytes data; // UtbOrderParams
 }
 
@@ -26,7 +27,7 @@ struct UtbOrderParams {
 library OrderEncoder {
     bytes constant ORDER_DATA_TYPE = abi.encodePacked(
         "OrderData(",
-        "bytes32 sender,",
+        "bytes32 sender",
         "bytes32 recipient,",
         "bytes32 inputToken,",
         "bytes32 outputToken,",
@@ -35,6 +36,7 @@ library OrderEncoder {
         "uint256 srcChain,",
         "uint256 dstChain,",
         "uint32 fillDeadline,",
+        "bytes32[] fillers,",
         "bytes data)"
     );
 

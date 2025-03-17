@@ -84,6 +84,7 @@ abstract contract Base7683 is MessagingRouter, IOriginSettler, IDestinationSettl
     error InvalidSender();
     error InvalidFill();
     error FillCallFailed();
+    error InvalidFiller(address filler);
 
     // ============ Constructor ============
 
@@ -195,6 +196,7 @@ abstract contract Base7683 is MessagingRouter, IOriginSettler, IDestinationSettl
     function fill(bytes32 _orderId, bytes calldata _originData, bytes calldata _fillerData) external virtual payable {
         OrderData memory orderData = OrderEncoder.decode(_originData);
 
+        if (!_checkValidFiller(orderData, msg.sender)) revert InvalidFiller(msg.sender);
         if (_orderId != _getOrderId(orderData)) revert InvalidOrderId();
         if (block.timestamp > orderData.fillDeadline) revert OrderFillExpired();
         if (orderData.dstChain != block.chainid) revert InvalidOrderDomain();
@@ -461,5 +463,14 @@ abstract contract Base7683 is MessagingRouter, IOriginSettler, IDestinationSettl
     function _callOrRevert(address to, bytes memory callData, uint256 amount) internal {
         (bool sucess, ) = to.call{value: amount}(callData);
         if (!sucess) revert FillCallFailed();
+    }
+
+    function _checkValidFiller(OrderData memory orderData, address filler) internal pure returns (bool) {
+        if (orderData.fillers.length == 0) return true;
+        for (uint i = 0; i < orderData.fillers.length; i++) {
+            address permittedFiller = TypeCasts.bytes32ToAddress(orderData.fillers[i]);
+            if (permittedFiller == filler) return true;
+        }
+        return false;
     }
 }
