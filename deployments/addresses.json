@@ -4,8 +4,8 @@
   "chainData": [
     {
       "name": "arbitrum",
-      "routerProxy": "0x41457d6EcB1DAD2f74c0D1B6edCA701065ba55CC",
-      "implementation": "0x73FBd88555b9d9cf3a69282C8FAb2de056d7B569",
+      "routerProxy": "0x91A79B0f4E4c92782d8ac2C278BccD1C09b90B19",
+      "implementation": "0xD52BA753280f6aae5f4007192bFb88fFd42Bd315",
       "proxyAdmin": "0x78D8B64A63c911daE5f4eAabba0716d9012302DF",
       "mailbox": "0x979Ca5202784112f4738403dBec5D0F3B9daabB9",
       "domain": 42161,
@@ -18,8 +18,8 @@
   },
   {
     "name": "base",
-    "routerProxy": "0x41457d6EcB1DAD2f74c0D1B6edCA701065ba55CC",
-    "implementation": "0x73FBd88555b9d9cf3a69282C8FAb2de056d7B569",
+    "routerProxy": "0x91A79B0f4E4c92782d8ac2C278BccD1C09b90B19",
+    "implementation": "0xD52BA753280f6aae5f4007192bFb88fFd42Bd315",
     "proxyAdmin": "0x78D8B64A63c911daE5f4eAabba0716d9012302DF",
     "mailbox": "0xeA87ae93Fa0019a82A727bfd3eBd1cFCa8f64f1D",
     "domain": 8453,
