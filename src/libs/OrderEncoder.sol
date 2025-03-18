@@ -27,7 +27,7 @@ struct UtbOrderParams {
 library OrderEncoder {
     bytes constant ORDER_DATA_TYPE = abi.encodePacked(
         "OrderData(",
-        "bytes32 sender",
+        "bytes32 sender,",
         "bytes32 recipient,",
         "bytes32 inputToken,",
         "bytes32 outputToken,",
