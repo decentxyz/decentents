@@ -4,30 +4,30 @@
   "chainData": [
     {
       "name": "arbitrum",
-      "routerProxy": "0xC3b945f9586B6eFA9b504fdA532EcC23Fe4014Bd",
-      "implementation": "0xac20ce302797A9a948FB30DDD2e8DDd9E51c048b",
-      "proxyAdmin": "0xE7eb56D7Db728B6aC94b6AfF59B570BdFA6E9121",
+      "routerProxy": "0xb9855ffaf445121cbAf020D675587b732843b1a5",
+      "implementation": "0x52F785aadfC725C1E3F0695f34917C03F85f07E2",
+      "proxyAdmin": "0x79D148a48b436a2239C3301a19E2e7e7643737F9",
       "mailbox": "0x979Ca5202784112f4738403dBec5D0F3B9daabB9",
       "domain": 42161,
       "chainId": 42161,
       "messengers": [{
-        "implementation": "0xFb75DBaaba8A8b07c07aa99226870200b110b239",
+        "implementation": "0xAE3C03D9785542211AAd9D7E1879121a69dAa12b",
         "messengerName": "hyperlane",
-        "messengerProxy": "0xf197048063e94906D645De71AEF4a7002e8d58d1"
+        "messengerProxy": "0x17e973DA222aF30257Ab8793a28902db0E1DaA4E"
       }]
   },
   {
     "name": "base",
-    "routerProxy": "0xC3b945f9586B6eFA9b504fdA532EcC23Fe4014Bd",
-    "implementation": "0xac20ce302797A9a948FB30DDD2e8DDd9E51c048b",
-    "proxyAdmin": "0xE7eb56D7Db728B6aC94b6AfF59B570BdFA6E9121",
+    "routerProxy": "0xb9855ffaf445121cbAf020D675587b732843b1a5",
+    "implementation": "0x52F785aadfC725C1E3F0695f34917C03F85f07E2",
+    "proxyAdmin": "0x79D148a48b436a2239C3301a19E2e7e7643737F9",
     "mailbox": "0xeA87ae93Fa0019a82A727bfd3eBd1cFCa8f64f1D",
     "domain": 8453,
     "chainId": 8453,
     "messengers": [{
-      "implementation": "0x9820c1d79dE0580Ad650Dd60298E54201734B502",
+      "implementation": "0x6B27Aa0aFa85922455e4D3c39C0B0959ac84B343",
       "messengerName": "hyperlane",
-      "messengerProxy": "0x9cCA71414299E3CBc1d7e487AcA0861CCd431d40"
+      "messengerProxy": "0x22088A1178C0B8Fc19B1E2566756EBa590AD8BC9"
     }]
   }
 ]
