@@ -25,7 +25,7 @@ struct DecentChainData {
 
 struct MessengerData {
     address implementation;
-    address messengerName;
+    string messengerName;
     address messengerProxy;
 }
 
@@ -89,15 +89,16 @@ contract DecentScript is Script {
         }
     }
 
-    function getRouters(uint256 chainId) public view returns (bytes32[] memory routers) {
+    function getHyperlaneRouters(uint256 chainId) public view returns (bytes32[] memory routers) {
         Deployment memory deployment = readDeployments();
         uint256 length = deployment.chainData.length;
         routers = new bytes32[](length - 1);
         uint j = 0;
         for (uint i = 0; i < length; i++) {
             DecentChainData memory chainData = deployment.chainData[i];
+            address hyperlaneRouter = chainData.messengers[0].messengerProxy;
             if (chainData.chainId == chainId) continue;
-            routers[j] = TypeCasts.addressToBytes32(chainData.routerProxy);
+            routers[j] = TypeCasts.addressToBytes32(hyperlaneRouter);
             j++;
         }
     }
@@ -130,6 +131,16 @@ contract DecentScript is Script {
         for (uint i = 0; i < deployment.chainData.length; i++) {
             if (deployment.chainData[i].chainId == chainId) {
                 return deployment.chainData[i].routerProxy;
+            }
+        }
+        revert("no hub found");
+    }
+
+    function getHyperlaneProxy(uint256 chainId) public view returns (address) {
+        Deployment memory deployment = readDeployments();
+        for (uint i = 0; i < deployment.chainData.length; i++) {
+            if (deployment.chainData[i].chainId == chainId) {
+                return deployment.chainData[i].messengers[0].messengerProxy;
             }
         }
         revert("no hub found");

@@ -11,8 +11,8 @@
       "domain": 42161,
       "chainId": 42161,
       "messengers": [{
-        "messengerName": "hyperlane",
         "implementation": "0xFb75DBaaba8A8b07c07aa99226870200b110b239",
+        "messengerName": "hyperlane",
         "messengerProxy": "0xf197048063e94906D645De71AEF4a7002e8d58d1"
       }]
   },
@@ -25,8 +25,8 @@
     "domain": 8453,
     "chainId": 8453,
     "messengers": [{
-      "messengerName": "hyperlane",
       "implementation": "0x9820c1d79dE0580Ad650Dd60298E54201734B502",
+      "messengerName": "hyperlane",
       "messengerProxy": "0x9cCA71414299E3CBc1d7e487AcA0861CCd431d40"
     }]
   }
