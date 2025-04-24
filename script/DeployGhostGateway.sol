@@ -22,7 +22,7 @@ contract DeployGateway is DecentScript {
         uint256 deployerPrivateKey = vm.envUint("DEPLOYER_PK");
 
         // string memory ROUTER_SALT = vm.envString("GhostGateway_SALT");
-        string memory ROUTER_SALT = 'ghostv0';
+        string memory ROUTER_SALT = 'GHOST';
         // address permit2 = vm.envAddress("PERMIT2");
         address permit2 = 0x000000000022D473030F116dDEE9F6B43aC78BA3;
         // address proxyAdminOwner = vm.envOr("PROXY_ADMIN_OWNER", address(0));
@@ -34,6 +34,7 @@ contract DeployGateway is DecentScript {
         vm.startBroadcast(deployerPrivateKey);
 
         ProxyAdmin proxyAdmin = new OwnableProxyAdmin{salt: keccak256(abi.encode(ROUTER_SALT))}(proxyAdminOwner);
+        // ProxyAdmin proxyAdmin = OwnableProxyAdmin(0x2c82525E59982e06FbB1A7d5B157C6F268De0fB4);
 
         address routerImpl = address(new GhostGateway{salt: keccak256(abi.encode(ROUTER_SALT))}(permit2));
         TransparentUpgradeableProxy proxy = new TransparentUpgradeableProxy{salt: keccak256(abi.encode(ROUTER_SALT))}(
@@ -55,19 +56,21 @@ contract ConnectHyperlaneMessenger is DecentScript {
     function run() public {
         uint256 deployerPrivateKey = vm.envUint("DEPLOYER_PK");
         uint256 chainId = block.chainid;
-        address routerProxy = getRouterProxy(chainId);
+        // address routerProxy = getRouterProxy(chainId);
         address hyperlaneProxy = getHyperlaneProxy(chainId);
         uint256[] memory chainIds = getChainIds(chainId);
         // just insert it here
         // address defaultMessenger = 0x7A9b634eEC15757484479cf4E4Aa5F1a8E06eD4d;
         uint32[] memory domains = getDomains(chainId);
         bytes32[] memory hyperlaneRouters = getHyperlaneRouters(chainId);
-        // uint256[] memory chainIds = getChainIds(chainId);
+        GasRouter.GasRouterConfig[] memory gasConfigs = new GasRouter.GasRouterConfig[](domains.length);
         vm.startBroadcast(deployerPrivateKey);
         for (uint256 i = 0; i < chainIds.length; i++) {
             // GhostGateway(routerProxy).addDefaultMessenger(chainIds[i], defaultMessenger);
-            HyperlaneMessenger(address(hyperlaneProxy)).enrollRemoteRouters(domains, hyperlaneRouters);
+            gasConfigs[i] = GasRouter.GasRouterConfig(domains[i], 1070688);
         }
+        HyperlaneMessenger(address(hyperlaneProxy)).enrollRemoteRouters(domains, hyperlaneRouters);
+        HyperlaneMessenger(address(hyperlaneProxy)).setDestinationGas(gasConfigs);
         vm.stopBroadcast();
     }
 }
@@ -82,8 +85,8 @@ contract DeployHyperlaneMessenger is DecentScript {
         address routerOwner = getRouterOwner();
         uint32[] memory domains = getDomains(chainId);
         uint256[] memory chainIds = getChainIds(chainId);
-        bytes32[] memory hyperlaneRouters = getHyperlaneRouters(chainId);
-        GasRouter.GasRouterConfig[] memory gasConfigs = new GasRouter.GasRouterConfig[](domains.length);
+        // bytes32[] memory hyperlaneRouters = getHyperlaneRouters(chainId);
+        // GasRouter.GasRouterConfig[] memory gasConfigs = new GasRouter.GasRouterConfig[](domains.length);
 
         vm.startBroadcast(deployerPrivateKey);
 
@@ -101,15 +104,14 @@ contract DeployHyperlaneMessenger is DecentScript {
 
         for (uint256 i = 0; i < domains.length; i++) {
             // amount is based on gas report from tests multiply 2
-            gasConfigs[i] = GasRouter.GasRouterConfig(domains[i], 1070688);
+            
             HyperlaneMessenger(address(hyperlaneProxy)).addDomain(chainIds[i], domains[i]);
             // can comment out if want to, tldr is will make this the default messenger for the chains
             GhostGateway(hub7683).addDefaultMessenger(chainIds[i], address(hyperlaneProxy));
         }
         GhostGateway(hub7683).addApprovedRouter(address(hyperlaneProxy));
-        HyperlaneMessenger(address(hyperlaneProxy)).enrollRemoteRouters(domains, hyperlaneRouters);
-
-        HyperlaneMessenger(address(hyperlaneProxy)).setDestinationGas(gasConfigs);
+        // HyperlaneMessenger(address(hyperlaneProxy)).enrollRemoteRouters(domains, hyperlaneRouters);
+        // HyperlaneMessenger(address(hyperlaneProxy)).setDestinationGas(gasConfigs);
 
         vm.stopBroadcast();
 
