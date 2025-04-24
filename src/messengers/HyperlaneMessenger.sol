@@ -36,10 +36,6 @@ contract HyperlaneMessenger is GasRouter, BaseMessenger {
         );
     }
 
-    // function quoteDstGasAndFees(uint256 dstChain, bytes additionalArgs) public view virtual override returns (uint256 amount) {
-    //     quoteGasPayment();
-    // }
-
     function _handleMessengerSettlement(
         bytes32[] memory _orderIds,
         bytes[] memory _ordersFillerData,
@@ -99,7 +95,10 @@ contract HyperlaneMessenger is GasRouter, BaseMessenger {
     function quoteDstGasAndFees(
         uint256 dstChain,
         bytes calldata additionalArgs
-    ) public view override returns (uint256 amount) {}
+    ) public view override returns (uint256 amount) {
+        uint32 _destinationDomain = chainIdToDomain[dstChain];
+        return _GasRouter_quoteDispatch(_destinationDomain, "", address(hook));
+    }
 
     function _messagingIdToChainId(
         bytes32 _messageId

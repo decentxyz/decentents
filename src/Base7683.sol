@@ -427,17 +427,16 @@ abstract contract Base7683 is MessagingRouter, IOriginSettler, IDestinationSettl
 
         orderStatus[_orderId] = OrderStatus.REFUNDED;
 
-        address orderSender = TypeCasts.bytes32ToAddress(orderData.sender);
+        address orderRecipient = TypeCasts.bytes32ToAddress(orderData.recipient);
 
-        emit Refunded(_orderId, orderSender);
+        emit Refunded(_orderId, orderRecipient);
         
         // refund order
         address inputToken = TypeCasts.bytes32ToAddress(orderData.inputToken);
         if (inputToken == address(0)) {
-            _callOrRevert(orderSender, "", orderData.amountIn);
-            // orderSender.call{value: orderData.amountIn}("");
+            _callOrRevert(orderRecipient, "", orderData.amountIn);
         } else {
-            IERC20(inputToken).safeTransfer(orderSender, orderData.amountIn);
+            IERC20(inputToken).safeTransfer(orderRecipient, orderData.amountIn);
         }
     }
 

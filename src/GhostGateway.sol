@@ -4,12 +4,10 @@ pragma solidity 0.8.25;
 import { Base7683 } from "./Base7683.sol";
 import { OrderData, OrderEncoder } from "./libs/OrderEncoder.sol";
 import { Router7683Message} from "./libs/Route7683Message.sol";
-import {EnumerableMap} from "@openzeppelin/contracts/utils/structs/EnumerableMap.sol";
 import {TypeCasts} from "./libs/TypeCasts.sol";
 import {IMessenger} from "./messengers/IMessenger.sol";
 
 contract GhostGateway is Base7683 {
-    using EnumerableMap for EnumerableMap.UintToAddressMap;
     // ============ Libraries ============
 
     // ============ Constants ============
@@ -65,9 +63,10 @@ contract GhostGateway is Base7683 {
             if (orderStatus[_orderIds[i]] != OrderStatus.OPENED) continue;
 
             if (_settle) {
+                (,bytes32 _receiver) = abi.decode(_ordersFillerData[i], (bool, bytes32));
                 _settleOrder(
                     _orderIds[i],
-                    abi.decode(_ordersFillerData[i], (bytes32)),
+                    _receiver,
                     _msgOriginChainId
                 );
             } else {
