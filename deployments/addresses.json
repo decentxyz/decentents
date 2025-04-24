@@ -29,6 +29,76 @@
       "messengerName": "hyperlane",
       "messengerProxy": "0x22088A1178C0B8Fc19B1E2566756EBa590AD8BC9"
     }]
+  },
+  {
+    "name": "world",
+    "routerProxy": "0xb9855ffaf445121cbAf020D675587b732843b1a5",
+    "implementation": "0x52F785aadfC725C1E3F0695f34917C03F85f07E2",
+    "proxyAdmin": "0x79D148a48b436a2239C3301a19E2e7e7643737F9",
+    "mailbox": "0x2f2aFaE1139Ce54feFC03593FeE8AB2aDF4a85A7",
+    "domain": 480,
+    "chainId": 480,
+    "messengers": [{
+      "implementation": "0xf2091bc117bca6566e5dDb68fF6e864BC9f2fF8c",
+      "messengerName": "hyperlane",
+      "messengerProxy": "0xDf8d6646fd43DBc2b2809dAF32DFb9B0A7F75941"
+    }]
+  },
+  {
+    "name": "apechain",
+    "routerProxy": "0xb9855ffaf445121cbAf020D675587b732843b1a5",
+    "implementation": "0x52F785aadfC725C1E3F0695f34917C03F85f07E2",
+    "proxyAdmin": "0x79D148a48b436a2239C3301a19E2e7e7643737F9",
+    "mailbox": "0x7f50C5776722630a0024fAE05fDe8b47571D7B39",
+    "domain": 33139,
+    "chainId": 33139,
+    "messengers": [{
+      "implementation": "0x54573F7F3653D90A5E3609936B3b7B23B62a5E29",
+      "messengerName": "hyperlane",
+      "messengerProxy": "0x0Fe8E6130ad9256ffbCf22e62606bb127489A55D"
+    }]
+  },
+  {
+    "name": "appchain",
+    "routerProxy": "0x8003157918De2FCE7bBcB7cC520191610ef49194",
+    "implementation": "0x8C28d628062DabDcd949733700192aB972226459",
+    "proxyAdmin": "0x2c82525E59982e06FbB1A7d5B157C6F268De0fB4",
+    "mailbox": "0x3a464f746D23Ab22155710f44dB16dcA53e0775E",
+    "domain": 466,
+    "chainId": 466,
+    "messengers": [{
+      "implementation": "0x1b4325b1c74D8163fa894C47b1E4C7EdBC47b906",
+      "messengerName": "hyperlane",
+      "messengerProxy": "0xC89c16dd6690B2bEa0fD1b8c5457933011F9acc1"
+    }]
+  },
+  {
+    "name": "superposition",
+    "routerProxy": "0xcD9ed85E34d2aA7C846831CbFe0c79F74fd81E8D",
+    "implementation": "0x8C28d628062DabDcd949733700192aB972226459",
+    "proxyAdmin": "0x79D148a48b436a2239C3301a19E2e7e7643737F9",
+    "mailbox": "0x5e8a0fCc0D1DF583322943e01F02cB243e5300f6",
+    "domain": 1000055244,
+    "chainId": 55244,
+    "messengers": [{
+      "implementation": "0x4d5ceB5F43bbe8A821b7bD5716f562Ffdc689813",
+      "messengerName": "hyperlane",
+      "messengerProxy": "0x8D2C0B01f1ea92A8A7E76cB5F31c3749A3b1E880"
+    }]
+  },
+  {
+    "name": "glue",
+    "routerProxy": "0xcD9ed85E34d2aA7C846831CbFe0c79F74fd81E8D",
+    "implementation": "0x8C28d628062DabDcd949733700192aB972226459",
+    "proxyAdmin": "0x79D148a48b436a2239C3301a19E2e7e7643737F9",
+    "mailbox": "0x3a464f746D23Ab22155710f44dB16dcA53e0775E",
+    "domain": 1300,
+    "chainId": 1300,
+    "messengers": [{
+      "implementation": "0x4d5ceB5F43bbe8A821b7bD5716f562Ffdc689813",
+      "messengerName": "hyperlane",
+      "messengerProxy": "0x8D2C0B01f1ea92A8A7E76cB5F31c3749A3b1E880"
+    }]
   }
 ]
 }
