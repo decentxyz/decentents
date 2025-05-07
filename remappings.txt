@@ -1,3 +1,4 @@
 @openzeppelin/=./node_modules/@openzeppelin/
 @hyperlane-xyz/=./node_modules/@hyperlane-xyz/core/contracts/
 @uniswap/=./node_modules/@uniswap/
+@ghostMessenger/=./lib/ghost-messenger/src/
