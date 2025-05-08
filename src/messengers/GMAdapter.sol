@@ -57,9 +57,22 @@ contract GMAdapter is BaseMessenger, GhostMessenger {
 
     function _gmReceive(
         uint256 srcChainId,
-        uint256 dstChainId,
+        uint256,
         bytes calldata message
-    ) internal virtual override {}
+    ) internal virtual override {
+        (
+            bool _settle,
+            bytes32[] memory _orderIds,
+            bytes[] memory _ordersFillerData
+        ) = Router7683Message.decode(message);
+        // uint256 _originChainId = domainToChainId[_origin];
+        GhostGateway(hub7683).handleMessageRecieved(
+            _settle,
+            _orderIds,
+            _ordersFillerData,
+            srcChainId
+        );
+    }
 
     function quoteDstGasAndFees(
         uint256 dstChain,
