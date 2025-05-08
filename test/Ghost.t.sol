@@ -54,10 +54,11 @@ contract GhostTest is Test {
         // create gm adapter + add as a messenger
         gmSrc = new GMAdapter(address(ghostSrc),relayer, owner,fee_validator);
         gmDst = new GMAdapter(address(ghostDst),relayer, owner,fee_validator);
-        vm.prank(owner);
+        vm.startPrank(owner);
         ghostSrc.addDefaultMessenger(srcChainId, address(gmSrc));
-        vm.prank(owner);
+        ghostSrc.addApprovedRouter(address(gmSrc));
         ghostDst.addDefaultMessenger(dstChainId, address(gmDst));
+        ghostSrc.addApprovedRouter(address(gmDst));
     }
 
     function _gen_basic_order() internal view returns (OnchainCrossChainOrder memory order) {
@@ -153,7 +154,28 @@ contract GhostTest is Test {
         signature = abi.encodePacked(r, s, v);
     }
 
-    function _simpleSettle() internal {
+    // function _simpleSettleDst() internal {
+    //     OnchainCrossChainOrder memory order = _gen_basic_order();
+    //     bytes32 _orderId = _helperGetOrderId(OrderEncoder.decode(order.orderData));
+    //     bytes memory _fillerData = abi.encode(true, TypeCasts.addressToBytes32(solver));
+    //     bytes32[] memory _orderIds = new bytes32[](1);
+    //     _orderIds[0] = _orderId;
+    //     bytes[] memory _ordersFillerData = new bytes[](1);
+    //     _ordersFillerData[0] = _fillerData;
+    //     bytes memory message = Router7683Message.encodeSettle(_orderIds, _ordersFillerData);
+    //     uint256 timestamp = block.timestamp + 20_000;
+    //     uint256 val = 0.01 ether;
+    //     bytes memory sig = getSignature(abi.encode(dstChainId, address(ghostSrc), message, timestamp, val));
+    //     // settle(bytes32[] calldata _orderIds, bytes calldata extraArgs)
+    //     vm.prank(solver);
+    //     ghostDst.settle{value: val}(_orderIds, abi.encode(timestamp,val,address(ghostSrc),sig));
+    //     // (uint256 timestamp, bytes memory sig)
+    //     // bytes memory extraArgs = abi.encode(, 'ah');
+    //     assertEq(relayer.balance, 0.01 ether);
+    //     assertEq(uint8(ghostDst.orderStatus(_orderId)),uint8(OrderStatus.SETTLED));
+    // }
+
+    function _simpleSettleDst() internal {
         OnchainCrossChainOrder memory order = _gen_basic_order();
         bytes32 _orderId = _helperGetOrderId(OrderEncoder.decode(order.orderData));
         bytes memory _fillerData = abi.encode(true, TypeCasts.addressToBytes32(solver));
@@ -174,6 +196,22 @@ contract GhostTest is Test {
         assertEq(uint8(ghostDst.orderStatus(_orderId)),uint8(OrderStatus.SETTLED));
     }
 
+    function _simpleSettleSrc() internal {
+        OnchainCrossChainOrder memory order = _gen_basic_order();
+        bytes32 _orderId = _helperGetOrderId(OrderEncoder.decode(order.orderData));
+        bytes memory _fillerData = abi.encode(true, TypeCasts.addressToBytes32(solver));
+        bytes32[] memory _orderIds = new bytes32[](1);
+        _orderIds[0] = _orderId;
+        bytes[] memory _ordersFillerData = new bytes[](1);
+        _ordersFillerData[0] = _fillerData;
+        bytes memory message = Router7683Message.encodeSettle(_orderIds, _ordersFillerData);
+        uint256 solver_balance = ERC20(token_1).balanceOf(solver);
+        vm.prank(relayer);
+        gmSrc.gmReceive(srcChainId, dstChainId, message);
+        assertEq(ERC20(token_1).balanceOf(solver), solver_balance + 100);
+        assertEq(uint8(ghostSrc.orderStatus(_orderId)),uint8(OrderStatus.SETTLED));
+    }
+
     function _helperGetOrderId(OrderData memory orderData) internal pure returns (bytes32) {
         return OrderEncoder.id(orderData);
     }
@@ -188,10 +226,17 @@ contract GhostTest is Test {
         _simpleFill();
     }
 
-    function test_handleSettlement() public {
+    function test_handleSettlementDst() public {
         _simpleOpen();
         _simpleFill();
-        _simpleSettle();
+        _simpleSettleDst();
+    }
+
+    function test_handleSettlementSrc() public {
+        _simpleOpen();
+        _simpleFill();
+        _simpleSettleDst();
+        _simpleSettleSrc();
     }
 
     // function test_handleRefund() public {
