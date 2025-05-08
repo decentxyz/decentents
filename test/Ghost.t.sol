@@ -3,6 +3,7 @@ pragma solidity ^0.8.13;
 
 import "forge-std/stdUtils.sol";
 import {Test, console, console2} from "forge-std/Test.sol";
+import {Vm} from "forge-std/Vm.sol";
 import {GhostGateway} from "../src/GhostGateway.sol";
 import {GMAdapter} from "../src/messengers/GMAdapter.sol";
 import {
@@ -13,30 +14,34 @@ import {
     IOriginSettler,
     IDestinationSettler
 } from "../src/ERC7683/IERC7683.sol";
-import {UtbOrderParams, OrderData, OrderEncoder} from "../src/libs/OrderEncoder.sol";
+import {Router7683Message} from "../src/libs/Route7683Message.sol";
+import {UtbOrderParams, OrderData, OrderEncoder, OrderStatus } from "../src/libs/OrderEncoder.sol";
 import { TypeCasts } from "@hyperlane-xyz/libs/TypeCasts.sol";
 import "@openzeppelin/contracts/token/ERC20/ERC20.sol";
 
 contract GhostTest is Test {
     GhostGateway public ghostSrc;
     GhostGateway public ghostDst;
-    GMAdapter public gm;
+    GMAdapter public gmSrc;
+    GMAdapter public gmDst;
     address alice = makeAddr("ALICE");
-    address bob = makeAddr("BOB");
-    address fee_validator = makeAddr("SIGNER");
+    address solver = makeAddr("BOB");
     address owner = makeAddr("OWNER");
     address relayer = makeAddr("RELAYER");
+    address fee_validator;
+    uint256 fee_validator_pk;
     address token_1;
     address token_2;
-    uint256 srcChainid = 31337;
+    uint256 srcChainId = 31337;
+    uint256 dstChainId = 31337;
 
     function setUp() public {
         // create tokens
         token_1 = address(new ERC20("Token1", "TK1"));
         token_2 = address(new ERC20("Token2", "TK2"));
         deal(token_1, alice, 300);
-        deal(token_1, bob, 300);
-        deal(token_2, relayer, 300);
+        deal(token_2, solver, 300);
+        deal(solver, 1 ether);
 
         // create ghost
         ghostSrc = new GhostGateway(0x000000000022D473030F116dDEE9F6B43aC78BA3);
@@ -44,16 +49,18 @@ contract GhostTest is Test {
         ghostDst = new GhostGateway(0x000000000022D473030F116dDEE9F6B43aC78BA3);
         ghostDst.initialize(owner);
 
+        // setup signer
+        (fee_validator, fee_validator_pk) = makeAddrAndKey("SIGNER");
         // create gm adapter + add as a messenger
-        gm = new GMAdapter(address(ghostSrc),relayer, owner,fee_validator);
+        gmSrc = new GMAdapter(address(ghostSrc),relayer, owner,fee_validator);
+        gmDst = new GMAdapter(address(ghostDst),relayer, owner,fee_validator);
         vm.prank(owner);
-        ghostSrc.addDefaultMessenger(srcChainid, address(gm));
+        ghostSrc.addDefaultMessenger(srcChainId, address(gmSrc));
         vm.prank(owner);
-        ghostDst.addDefaultMessenger(srcChainid, address(gm));
-        
+        ghostDst.addDefaultMessenger(dstChainId, address(gmDst));
     }
 
-    function _gen_basic_order() private view returns (OnchainCrossChainOrder memory order) {
+    function _gen_basic_order() internal view returns (OnchainCrossChainOrder memory order) {
         // struct UtbOrderParams {
         // bytes32 utb; // utb address, needed for tx execution
         // bytes32 paymentToken; // token needed for utb call
@@ -91,8 +98,8 @@ contract GhostTest is Test {
             outputToken: TypeCasts.addressToBytes32(token_2),
             amountIn: 100,
             amountOut: 50,
-            srcChain: srcChainid, // TODO: see if this is possible?
-            dstChain: srcChainid,
+            srcChain: srcChainId, // TODO: see if this is possible?
+            dstChain: dstChainId,
             fillDeadline: uint32(block.timestamp) + 20_000,
             fillers: fillers,
             data: abi.encode(utbOP)
@@ -105,7 +112,7 @@ contract GhostTest is Test {
         });
     }
 
-    function _simpleOpen() public returns (bytes32 orderId) {
+    function _simpleOpen() internal returns (bytes32 orderId) {
         OnchainCrossChainOrder memory order = _gen_basic_order(); 
         uint256 alice_balance = ERC20(token_1).balanceOf(alice);
         assertEq(ERC20(token_1).balanceOf(address(ghostSrc)), 0);
@@ -116,21 +123,63 @@ contract GhostTest is Test {
         assertEq(ERC20(token_1).balanceOf(alice), alice_balance-100);
         assertEq(ERC20(token_1).balanceOf(address(ghostSrc)), 100);
         orderId = _helperGetOrderId(OrderEncoder.decode(order.orderData));
+        // ghostSrc.orderStatus(orderId);
+        assertEq(uint8(ghostSrc.orderStatus(orderId)),uint8(OrderStatus.OPENED));
     }
 
-    function _simpleFill() public {
+    function _simpleFill() internal {
         OnchainCrossChainOrder memory order = _gen_basic_order(); 
         bytes32 orderId = _helperGetOrderId(OrderEncoder.decode(order.orderData));
         bool bypassUTB = true;
-        bytes memory _fillerData = abi.encode(bypassUTB, TypeCasts.addressToBytes32(relayer));
+        bytes memory _fillerData = abi.encode(bypassUTB, TypeCasts.addressToBytes32(solver));
         uint256 alice_balance = ERC20(token_2).balanceOf(alice);
-        uint256 relayer_balance = ERC20(token_2).balanceOf(relayer);
-        vm.startPrank(relayer);
+        uint256 solver_balance = ERC20(token_2).balanceOf(solver);
+        vm.startPrank(solver);
         ERC20(token_2).approve(address(ghostDst), 50);
         ghostDst.fill(orderId, order.orderData, _fillerData);
         vm.stopPrank();
-        assertEq(ERC20(token_2).balanceOf(address(relayer)), relayer_balance - 50);
+        assertEq(ERC20(token_2).balanceOf(address(solver)), solver_balance - 50);
         assertEq(ERC20(token_2).balanceOf(address(alice)), alice_balance + 50);
+        assertEq(uint8(ghostDst.orderStatus(orderId)),uint8(OrderStatus.FILLED));
+    }
+
+    // function _signer_helper(bytes calldata message) internal {
+    //     // abi.encode(dstChainId, to, message, timestamp)
+    //     // message needs to be ~something?
+    //     bytes32 dataToSign = keccak256(abi.encodePacked(dstChainId, address(gmDst), message, block.timestamp + 20_000));
+    //     bytes32 eth_signed_message_hash = keccak256(abi.encodePacked("\x19Ethereum Signed Message:\n32", dataToSign));
+    //     vm.sign(fee_validator_pk, eth_signed_message_hash);
+    // }
+
+    function getSignature(bytes memory inputBytes) public view returns (bytes memory signature) {
+        string memory BANNER = "\x19Ethereum Signed Message:\n32";
+
+        bytes32 hash = keccak256(abi.encodePacked(BANNER, keccak256(inputBytes)));
+
+        (uint8 v, bytes32 r, bytes32 s) = vm.sign(fee_validator_pk, hash);
+
+        signature = abi.encodePacked(r, s, v);
+    }
+
+    function _simpleSettle() internal {
+        OnchainCrossChainOrder memory order = _gen_basic_order();
+        bytes32 _orderId = _helperGetOrderId(OrderEncoder.decode(order.orderData));
+        bytes memory _fillerData = abi.encode(true, TypeCasts.addressToBytes32(solver));
+        bytes32[] memory _orderIds = new bytes32[](1);
+        _orderIds[0] = _orderId;
+        bytes[] memory _ordersFillerData = new bytes[](1);
+        _ordersFillerData[0] = _fillerData;
+        bytes memory message = Router7683Message.encodeSettle(_orderIds, _ordersFillerData);
+        uint256 timestamp = block.timestamp + 20_000;
+        uint256 val = 0.01 ether;
+        bytes memory sig = getSignature(abi.encode(dstChainId, address(ghostSrc), message, timestamp, val));
+        // settle(bytes32[] calldata _orderIds, bytes calldata extraArgs)
+        vm.prank(solver);
+        ghostDst.settle{value: val}(_orderIds, abi.encode(timestamp,val,address(ghostSrc),sig));
+        // (uint256 timestamp, bytes memory sig)
+        // bytes memory extraArgs = abi.encode(, 'ah');
+        assertEq(relayer.balance, 0.01 ether);
+        assertEq(uint8(ghostDst.orderStatus(_orderId)),uint8(OrderStatus.SETTLED));
     }
 
     function _helperGetOrderId(OrderData memory orderData) internal pure returns (bytes32) {
@@ -147,10 +196,11 @@ contract GhostTest is Test {
         _simpleFill();
     }
 
-    // function test_handleSettlement() public {
-    //     // counter.increment();
-    //     // assertEq(counter.number(), 1);
-    // }
+    function test_handleSettlement() public {
+        _simpleOpen();
+        _simpleFill();
+        _simpleSettle();
+    }
 
     // function test_handleRefund() public {
     //     // counter.increment();
