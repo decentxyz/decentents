@@ -24,6 +24,14 @@ struct UtbOrderParams {
     bool utbOnly; // if utbOnly, must fill order through the utb address
 }
 
+enum OrderStatus {
+    UNFILLED,
+    OPENED,
+    FILLED,
+    SETTLED,
+    REFUNDED
+}
+
 library OrderEncoder {
     bytes constant ORDER_DATA_TYPE = abi.encodePacked(
         "OrderData(",

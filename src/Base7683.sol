@@ -16,21 +16,13 @@ import {
     IOriginSettler,
     IDestinationSettler
 } from "./ERC7683/IERC7683.sol";
-import { OrderData, UtbOrderParams, OrderEncoder } from "./libs/OrderEncoder.sol";
+import { OrderData, UtbOrderParams, OrderEncoder, OrderStatus } from "./libs/OrderEncoder.sol";
 
 abstract contract Base7683 is MessagingRouter, IOriginSettler, IDestinationSettler {
     // ============ Libraries ============
     using SafeERC20 for IERC20;
 
     // ============ Constants ============
-
-    enum OrderStatus {
-        UNFILLED,
-        OPENED,
-        FILLED,
-        SETTLED,
-        REFUNDED
-    }
 
     IPermit2 public immutable PERMIT2;
 
