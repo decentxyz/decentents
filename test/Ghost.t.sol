@@ -34,6 +34,7 @@ contract GhostTest is Test {
     address token_2;
     uint256 srcChainId = 31337;
     uint256 dstChainId = 31337;
+    uint256 startingTimestamp = block.timestamp;
 
     function setUp() public {
         // create tokens
@@ -101,13 +102,13 @@ contract GhostTest is Test {
             amountOut: 50,
             srcChain: srcChainId, // TODO: see if this is possible?
             dstChain: dstChainId,
-            fillDeadline: uint32(block.timestamp) + 20_000,
+            fillDeadline: uint32(startingTimestamp) + 20_000,
             fillers: fillers,
             data: abi.encode(utbOP)
         });
 
         order = OnchainCrossChainOrder({
-            fillDeadline: uint32(block.timestamp) + 20_000,
+            fillDeadline: uint32(startingTimestamp) + 20_000,
             orderDataType: OrderEncoder.orderDataType(),
             orderData: abi.encode(od)
         });
@@ -212,6 +213,40 @@ contract GhostTest is Test {
         assertEq(uint8(ghostSrc.orderStatus(_orderId)),uint8(OrderStatus.SETTLED));
     }
 
+    function _simpleRefundDst() internal {
+        OnchainCrossChainOrder memory order = _gen_basic_order();
+        bytes32 _orderId = _helperGetOrderId(OrderEncoder.decode(order.orderData));
+        bytes32[] memory _orderIds = new bytes32[](1);
+        _orderIds[0] = _orderId;
+        OrderData[] memory _orderDatas = new OrderData[](1);
+        _orderDatas[0] = OrderEncoder.decode(order.orderData);
+        bytes memory message = Router7683Message.encodeRefund(_orderIds);
+        uint256 timestamp = block.timestamp + 20_000;
+        uint256 val = 0.01 ether;
+        bytes memory sig = getSignature(abi.encode(dstChainId, address(ghostSrc), message, timestamp, val));
+        vm.prank(solver);
+        ghostDst.refund{value: val}(_orderDatas, abi.encode(timestamp,val,address(ghostSrc),sig));
+        assertEq(relayer.balance, 0.01 ether);
+        assertEq(uint8(ghostDst.orderStatus(_orderId)),uint8(OrderStatus.REFUNDED));
+    }
+
+    function _simpleRefundSrc() internal {
+        OnchainCrossChainOrder memory order = _gen_basic_order();
+        bytes32 _orderId = _helperGetOrderId(OrderEncoder.decode(order.orderData));
+        // bytes memory _fillerData = abi.encode(true, TypeCasts.addressToBytes32(solver));
+        bytes32[] memory _orderIds = new bytes32[](1);
+        _orderIds[0] = _orderId;
+        // bytes[] memory _ordersFillerData = new bytes[](1);
+        // _ordersFillerData[0] = _fillerData;
+        // bytes memory message = Router7683Message.encodeSettle(_orderIds, _ordersFillerData);
+        bytes memory message = Router7683Message.encodeRefund(_orderIds);
+        uint256 alice_balance = ERC20(token_1).balanceOf(alice);
+        vm.prank(relayer);
+        gmSrc.gmReceive(srcChainId, dstChainId, message);
+        assertEq(ERC20(token_1).balanceOf(alice), alice_balance + 100);
+        assertEq(uint8(ghostSrc.orderStatus(_orderId)),uint8(OrderStatus.REFUNDED));
+    }
+
     function _helperGetOrderId(OrderData memory orderData) internal pure returns (bytes32) {
         return OrderEncoder.id(orderData);
     }
@@ -239,8 +274,11 @@ contract GhostTest is Test {
         _simpleSettleSrc();
     }
 
-    // function test_handleRefund() public {
-    //     // counter.increment();
-    //     // assertEq(counter.number(), 1);
-    // }
+    function test_handleRefund() public {
+        _simpleOpen();
+        // _simpleFill();
+        vm.warp(block.timestamp + 20_001);
+        _simpleRefundDst();
+        _simpleRefundSrc();
+    }
 }
