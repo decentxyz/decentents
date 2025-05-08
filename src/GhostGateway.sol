@@ -96,7 +96,7 @@ contract GhostGateway is Base7683 {
         bytes calldata extraArgs
     ) internal virtual override {
         uint256 originChain = orders[_orderIds[0]].srcChain;
-        IMessenger(_messagingRouter).handleMessengerRefund(
+        IMessenger(_messagingRouter).handleMessengerRefund{value: msg.value}(
             _orderIds,
             originChain,
             extraArgs

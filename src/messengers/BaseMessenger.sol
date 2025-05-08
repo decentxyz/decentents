@@ -20,7 +20,7 @@ abstract contract BaseMessenger is IMessenger {
         _handleMessengerSettlement(_orderIds, _ordersFillerData, _originChainId, extraArgs);
     }
 
-    function handleMessengerRefund(bytes32[] memory _orderIds, uint256 _originChainId, bytes calldata extraArgs) public onlyHub {
+    function handleMessengerRefund(bytes32[] memory _orderIds, uint256 _originChainId, bytes calldata extraArgs) public payable onlyHub {
         _handleMessengerRefund(_orderIds, _originChainId, extraArgs);
     }
 
