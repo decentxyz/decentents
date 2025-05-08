@@ -16,7 +16,7 @@ abstract contract BaseMessenger is IMessenger {
         hub7683 = _hub7683;
     }
 
-    function handleMessengerSettlement(bytes32[] memory _orderIds, bytes[] memory _ordersFillerData, uint256 _originChainId, bytes calldata extraArgs) public onlyHub {
+    function handleMessengerSettlement(bytes32[] memory _orderIds, bytes[] memory _ordersFillerData, uint256 _originChainId, bytes calldata extraArgs) public payable onlyHub {
         _handleMessengerSettlement(_orderIds, _ordersFillerData, _originChainId, extraArgs);
     }
 

@@ -2,7 +2,7 @@
 pragma solidity 0.8.25;
 
 import { Base7683 } from "./Base7683.sol";
-import { OrderData, OrderEncoder } from "./libs/OrderEncoder.sol";
+import { OrderData, OrderEncoder, OrderStatus } from "./libs/OrderEncoder.sol";
 import { Router7683Message} from "./libs/Route7683Message.sol";
 import {TypeCasts} from "./libs/TypeCasts.sol";
 import {IMessenger} from "./messengers/IMessenger.sol";
@@ -82,7 +82,7 @@ contract GhostGateway is Base7683 {
         bytes calldata extraArgs
     ) internal virtual override {
         uint256 originChain = orders[_orderIds[0]].srcChain;
-        IMessenger(_messagingRouter).handleMessengerSettlement(
+        IMessenger(_messagingRouter).handleMessengerSettlement{value: msg.value}(
             _orderIds,
             _ordersFillerData,
             originChain,
