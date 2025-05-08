@@ -101,7 +101,7 @@ contract HyperlaneMessenger is GasRouter, BaseMessenger {
 
     function quoteDstGasAndFees(
         uint256 dstChain,
-        bytes calldata additionalArgs
+        bytes calldata
     ) public view override returns (uint256 amount) {
         uint32 _destinationDomain = chainIdToDomain[dstChain];
         return _GasRouter_quoteDispatch(_destinationDomain, "", address(hook));
