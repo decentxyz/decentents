@@ -9,8 +9,8 @@ import {Router7683Message} from "../libs/Route7683Message.sol";
 import {GhostGateway} from "../GhostGateway.sol";
 
 contract GMAdapter is BaseMessenger, GhostMessenger {
-    mapping (uint256 chainId => address dstAdapter) dstAdapters;
-    error NoDstAdpater();
+    // mapping (uint256 chainId => address dstAdapter) dstAdapters;
+    // error NoDstAdapter();
     constructor(
         address _hub7683,
         address _relayer,
@@ -24,15 +24,16 @@ contract GMAdapter is BaseMessenger, GhostMessenger {
         uint256 _originChainId,
         bytes calldata extraArgs
     ) internal virtual override {
-        (uint256 timestamp, bytes memory sig) = abi.decode(extraArgs, (uint256, bytes));
-        if (dstAdapters[_originChainId] == address(0)) revert NoDstAdpater();
-        address to = dstAdapters[_originChainId];
-        this.gmSend(
+        (uint256 timestamp, uint256 value, address to, bytes memory sig) = abi.decode(extraArgs, (uint256, uint256, address, bytes));
+        // if (dstAdapters[_originChainId] == address(0)) revert NoDstAdapter();
+        // address to = dstAdapters[_originChainId];
+        this.gmSend{value: value}(
           _originChainId,
           to,
           Router7683Message.encodeSettle(_orderIds, _ordersFillerData),
-          sig,
-          timestamp
+          timestamp,
+          value,
+          sig
         );
     }
 
@@ -41,15 +42,16 @@ contract GMAdapter is BaseMessenger, GhostMessenger {
         uint256 _originChainId,
         bytes calldata extraArgs
     ) internal virtual override {
-        (uint256 timestamp, bytes memory sig) = abi.decode(extraArgs, (uint256, bytes));
-        if (dstAdapters[_originChainId] == address(0)) revert NoDstAdpater();
-        address to = dstAdapters[_originChainId];
+        (uint256 timestamp, uint256 value, address to, bytes memory sig) = abi.decode(extraArgs, (uint256, uint256, address, bytes));
+        // if (dstAdapters[_originChainId] == address(0)) revert NoDstAdapter();
+        // address to = dstAdapters[_originChainId];
         this.gmSend(
           _originChainId,
           to,
           Router7683Message.encodeRefund(_orderIds),
-          sig,
-          timestamp
+          timestamp,
+          value,
+          sig
         );
     }
 
