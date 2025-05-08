@@ -143,14 +143,6 @@ contract GhostTest is Test {
         assertEq(uint8(ghostDst.orderStatus(orderId)),uint8(OrderStatus.FILLED));
     }
 
-    // function _signer_helper(bytes calldata message) internal {
-    //     // abi.encode(dstChainId, to, message, timestamp)
-    //     // message needs to be ~something?
-    //     bytes32 dataToSign = keccak256(abi.encodePacked(dstChainId, address(gmDst), message, block.timestamp + 20_000));
-    //     bytes32 eth_signed_message_hash = keccak256(abi.encodePacked("\x19Ethereum Signed Message:\n32", dataToSign));
-    //     vm.sign(fee_validator_pk, eth_signed_message_hash);
-    // }
-
     function getSignature(bytes memory inputBytes) public view returns (bytes memory signature) {
         string memory BANNER = "\x19Ethereum Signed Message:\n32";
 
