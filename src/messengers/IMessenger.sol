@@ -3,9 +3,9 @@ pragma solidity 0.8.25;
 
 interface IMessenger {
 
-    function handleMessengerSettlement(bytes32[] memory _orderIds, bytes[] memory _ordersFillerData, uint256 _originChainId) external;
+    function handleMessengerSettlement(bytes32[] memory _orderIds, bytes[] memory _ordersFillerData, uint256 _originChainId, bytes calldata extraArgs) external;
 
-    function handleMessengerRefund(bytes32[] memory _orderIds, uint256 _originChainId) external;
+    function handleMessengerRefund(bytes32[] memory _orderIds, uint256 _originChainId, bytes calldata extraArgs) external;
 
     function quoteDstGasAndFees(uint256 dstChain, bytes calldata additionalArgs) external returns (uint256 amount);
 }

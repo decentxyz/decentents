@@ -39,7 +39,8 @@ contract HyperlaneMessenger is GasRouter, BaseMessenger {
     function _handleMessengerSettlement(
         bytes32[] memory _orderIds,
         bytes[] memory _ordersFillerData,
-        uint256 chainId
+        uint256 chainId,
+        bytes calldata // extraArgs
     ) internal virtual override {
         uint32 originDomain = chainIdToDomain[chainId];
         if (originDomain == 0) revert NoDomainFound();
@@ -53,7 +54,8 @@ contract HyperlaneMessenger is GasRouter, BaseMessenger {
 
     function _handleMessengerRefund(
         bytes32[] memory _orderIds,
-        uint256 chainId
+        uint256 chainId,
+        bytes calldata // extraArgs
     ) internal virtual override {
         uint32 originDomain = chainIdToDomain[chainId];
         if (originDomain == 0) revert NoDomainFound();
@@ -79,7 +81,12 @@ contract HyperlaneMessenger is GasRouter, BaseMessenger {
             bytes[] memory _ordersFillerData
         ) = Router7683Message.decode(_message);
         uint256 _originChainId = domainToChainId[_origin];
-        GhostGateway(hub7683).handleMessageRecieved(_settle, _orderIds, _ordersFillerData, _originChainId);
+        GhostGateway(hub7683).handleMessageRecieved(
+            _settle,
+            _orderIds,
+            _ordersFillerData,
+            _originChainId
+        );
     }
 
     function addDomain(uint256 chainId, uint32 domain) public onlyOwner {

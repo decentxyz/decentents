@@ -78,24 +78,28 @@ contract GhostGateway is Base7683 {
     function _handleSettlement(
         bytes32[] memory _orderIds,
         bytes[] memory _ordersFillerData,
-        address _messagingRouter
+        address _messagingRouter,
+        bytes calldata extraArgs
     ) internal virtual override {
         uint256 originChain = orders[_orderIds[0]].srcChain;
         IMessenger(_messagingRouter).handleMessengerSettlement(
             _orderIds,
             _ordersFillerData,
-            originChain
+            originChain,
+            extraArgs
         );
     }
 
     function _handleRefund(
         bytes32[] memory _orderIds,
-        address _messagingRouter
+        address _messagingRouter,
+        bytes calldata extraArgs
     ) internal virtual override {
         uint256 originChain = orders[_orderIds[0]].srcChain;
         IMessenger(_messagingRouter).handleMessengerRefund(
             _orderIds,
-            originChain
+            originChain,
+            extraArgs
         );
     }
 

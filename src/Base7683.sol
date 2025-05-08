@@ -235,15 +235,15 @@ abstract contract Base7683 is MessagingRouter, IOriginSettler, IDestinationSettl
         }
     }
 
-    function settle(bytes32[] calldata _orderIds) external virtual payable {
-        _settle(_orderIds, getDefaultMessenger(orders[_orderIds[0]].srcChain));
+    function settle(bytes32[] calldata _orderIds, bytes calldata extraArgs) external virtual payable {
+        _settle(_orderIds, getDefaultMessenger(orders[_orderIds[0]].srcChain), extraArgs);
     }
 
-    function settleWithCustomRouter(bytes32[] calldata _orderIds, address messagingRouter) external payable {
-        _settle(_orderIds, messagingRouter);
+    function settleWithCustomRouter(bytes32[] calldata _orderIds, address messagingRouter, bytes calldata extraArgs) external payable {
+        _settle(_orderIds, messagingRouter, extraArgs);
     }
 
-    function _settle(bytes32[] calldata _orderIds, address messagingRouter) internal {
+    function _settle(bytes32[] calldata _orderIds, address messagingRouter, bytes calldata extraArgs) internal {
         bytes[] memory ordersFillerData = new bytes[](_orderIds.length);
         for (uint256 i = 0; i < _orderIds.length; i += 1) {
             if (orderStatus[_orderIds[i]] != OrderStatus.FILLED) revert InvalidOrderStatus();
@@ -253,12 +253,12 @@ abstract contract Base7683 is MessagingRouter, IOriginSettler, IDestinationSettl
             orderStatus[_orderIds[i]] = OrderStatus.SETTLED;
             ordersFillerData[i] = orderFillerData[_orderIds[i]];
         }
-        _handleSettlement(_orderIds, ordersFillerData, messagingRouter);
+        _handleSettlement(_orderIds, ordersFillerData, messagingRouter, extraArgs);
 
         emit Settle(_orderIds, ordersFillerData);
     }
     
-    function refund(OrderData[] memory _ordersData) external payable {
+    function refund(OrderData[] memory _ordersData, bytes calldata extraArgs) external payable {
         bytes32[] memory orderIds = new bytes32[](_ordersData.length);
         for (uint256 i = 0; i < _ordersData.length; i += 1) {
             bytes32 orderId = _getOrderId(_ordersData[i]);
@@ -275,7 +275,7 @@ abstract contract Base7683 is MessagingRouter, IOriginSettler, IDestinationSettl
             orderIds[i] = orderId;
         }
 
-        _handleRefund(orderIds, getDefaultMessenger(orders[orderIds[0]].srcChain));
+        _handleRefund(orderIds, getDefaultMessenger(orders[orderIds[0]].srcChain), extraArgs);
 
         emit Refund(orderIds);
     }
@@ -444,13 +444,13 @@ abstract contract Base7683 is MessagingRouter, IOriginSettler, IDestinationSettl
     //  * @dev This function is called during `settle` to handle the settlement of the orders, it is meant to be
     //  * implemented by the inheriting contract with specific settlement logic. i.e. sending a cross-chain message
     // */
-    function _handleSettlement(bytes32[] memory _orderIds, bytes[] memory _ordersFillerData, address messagingRouter) internal virtual;
+    function _handleSettlement(bytes32[] memory _orderIds, bytes[] memory _ordersFillerData, address messagingRouter, bytes calldata extraArgs) internal virtual;
 
     // /**
     //  * @dev This function is called during `refund` to handle the refund of the orders, it is meant to be
     //  * implemented by the inheriting contract with specific refund logic. i.e. sending a cross-chain message
     // */
-    function _handleRefund(bytes32[] memory _orderIds, address messagingRouter) internal virtual;
+    function _handleRefund(bytes32[] memory _orderIds, address messagingRouter, bytes calldata extraArgs) internal virtual;
 
     /**
      * @dev To be implemented by the inheriting contract with specific logic
