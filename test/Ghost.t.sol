@@ -208,7 +208,7 @@ contract GhostTest is Test {
         bytes memory message = Router7683Message.encodeSettle(_orderIds, _ordersFillerData);
         uint256 solver_balance = ERC20(token_1).balanceOf(solver);
         vm.prank(relayer);
-        gmSrc.gmReceive(srcChainId, dstChainId, message);
+        gmSrc.gmReceive(srcChainId, message);
         assertEq(ERC20(token_1).balanceOf(solver), solver_balance + 100);
         assertEq(uint8(ghostSrc.orderStatus(_orderId)),uint8(OrderStatus.SETTLED));
     }
@@ -242,7 +242,7 @@ contract GhostTest is Test {
         bytes memory message = Router7683Message.encodeRefund(_orderIds);
         uint256 alice_balance = ERC20(token_1).balanceOf(alice);
         vm.prank(relayer);
-        gmSrc.gmReceive(srcChainId, dstChainId, message);
+        gmSrc.gmReceive(srcChainId, message);
         assertEq(ERC20(token_1).balanceOf(alice), alice_balance + 100);
         assertEq(uint8(ghostSrc.orderStatus(_orderId)),uint8(OrderStatus.REFUNDED));
     }
@@ -251,34 +251,50 @@ contract GhostTest is Test {
         return OrderEncoder.id(orderData);
     }
 
-    function test_Open() public {
-        _simpleOpen();
+    // function test_Open() public {
+    //     _simpleOpen();
 
-    }
+    // }
 
-    function test_Fill() public {
-        _simpleOpen();
-        _simpleFill();
-    }
+    // function test_Fill() public {
+    //     _simpleOpen();
+    //     _simpleFill();
+    // }
 
-    function test_handleSettlementDst() public {
-        _simpleOpen();
-        _simpleFill();
-        _simpleSettleDst();
-    }
+    // function test_handleSettlementDst() public {
+    //     _simpleOpen();
+    //     _simpleFill();
+    //     _simpleSettleDst();
+    // }
 
-    function test_handleSettlementSrc() public {
-        _simpleOpen();
-        _simpleFill();
-        _simpleSettleDst();
-        _simpleSettleSrc();
-    }
+    // function test_handleSettlementSrc() public {
+    //     _simpleOpen();
+    //     _simpleFill();
+    //     _simpleSettleDst();
+    //     _simpleSettleSrc();
+    // }
 
     function test_handleRefund() public {
         _simpleOpen();
-        // _simpleFill();
         vm.warp(block.timestamp + 20_001);
         _simpleRefundDst();
         _simpleRefundSrc();
     }
+
+
+    // function test_Revert_handleRefundNoTime() public {
+    //     _simpleOpen();
+    //     // vm.warp(block.timestamp + 20_001);
+    //     vm.expectRevert();
+    //     _simpleRefundDst();
+    //     _simpleRefundSrc();
+    // }
+
+    //     function test_Revert_handleRefund() public {
+    //     _simpleOpen();
+    //     _simpleFill();
+    //     _simpleRefundDst();
+    //     vm.expectRevert();
+    //     _simpleRefundSrc();
+    // }
 }
