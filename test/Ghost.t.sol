@@ -60,6 +60,8 @@ contract GhostTest is Test {
         ghostSrc.addApprovedRouter(address(gmSrc));
         ghostDst.addDefaultMessenger(dstChainId, address(gmDst));
         ghostSrc.addApprovedRouter(address(gmDst));
+        gmSrc.setPeer(dstChainId, address(gmDst));
+        gmDst.setPeer(dstChainId, address(gmSrc));
     }
 
     function _gen_basic_order() internal view returns (OnchainCrossChainOrder memory order) {
@@ -187,10 +189,10 @@ contract GhostTest is Test {
         bytes memory message = Router7683Message.encodeSettle(_orderIds, _ordersFillerData);
         uint256 timestamp = block.timestamp + 20_000;
         uint256 val = 0.01 ether;
-        bytes memory sig = getSignature(abi.encode(dstChainId, address(ghostSrc), message, timestamp, val));
+        bytes memory sig = getSignature(abi.encode(dstChainId, address(gmSrc), message, timestamp, val));
         // settle(bytes32[] calldata _orderIds, bytes calldata extraArgs)
         vm.prank(solver);
-        ghostDst.settle{value: val}(_orderIds, abi.encode(timestamp,val,address(ghostSrc),sig));
+        ghostDst.settle{value: val}(_orderIds, abi.encode(timestamp,val,address(gmSrc),sig));
         // (uint256 timestamp, bytes memory sig)
         // bytes memory extraArgs = abi.encode(, 'ah');
         assertEq(relayer.balance, 0.01 ether);
@@ -208,7 +210,7 @@ contract GhostTest is Test {
         bytes memory message = Router7683Message.encodeSettle(_orderIds, _ordersFillerData);
         uint256 solver_balance = ERC20(token_1).balanceOf(solver);
         vm.prank(relayer);
-        gmSrc.gmReceive(srcChainId, message);
+        gmSrc.gmReceive(srcChainId, address(gmDst), message);
         assertEq(ERC20(token_1).balanceOf(solver), solver_balance + 100);
         assertEq(uint8(ghostSrc.orderStatus(_orderId)),uint8(OrderStatus.SETTLED));
     }
@@ -223,9 +225,9 @@ contract GhostTest is Test {
         bytes memory message = Router7683Message.encodeRefund(_orderIds);
         uint256 timestamp = block.timestamp + 20_000;
         uint256 val = 0.01 ether;
-        bytes memory sig = getSignature(abi.encode(dstChainId, address(ghostSrc), message, timestamp, val));
+        bytes memory sig = getSignature(abi.encode(dstChainId, address(gmSrc), message, timestamp, val));
         vm.prank(solver);
-        ghostDst.refund{value: val}(_orderDatas, abi.encode(timestamp,val,address(ghostSrc),sig));
+        ghostDst.refund{value: val}(_orderDatas, abi.encode(timestamp,val,address(gmSrc),sig));
         assertEq(relayer.balance, 0.01 ether);
         assertEq(uint8(ghostDst.orderStatus(_orderId)),uint8(OrderStatus.REFUNDED));
     }
@@ -242,7 +244,7 @@ contract GhostTest is Test {
         bytes memory message = Router7683Message.encodeRefund(_orderIds);
         uint256 alice_balance = ERC20(token_1).balanceOf(alice);
         vm.prank(relayer);
-        gmSrc.gmReceive(srcChainId, message);
+        gmSrc.gmReceive(srcChainId, address(gmDst), message);
         assertEq(ERC20(token_1).balanceOf(alice), alice_balance + 100);
         assertEq(uint8(ghostSrc.orderStatus(_orderId)),uint8(OrderStatus.REFUNDED));
     }
@@ -251,28 +253,28 @@ contract GhostTest is Test {
         return OrderEncoder.id(orderData);
     }
 
-    // function test_Open() public {
-    //     _simpleOpen();
+    function test_Open() public {
+        _simpleOpen();
 
-    // }
+    }
 
-    // function test_Fill() public {
-    //     _simpleOpen();
-    //     _simpleFill();
-    // }
+    function test_Fill() public {
+        _simpleOpen();
+        _simpleFill();
+    }
 
-    // function test_handleSettlementDst() public {
-    //     _simpleOpen();
-    //     _simpleFill();
-    //     _simpleSettleDst();
-    // }
+    function test_handleSettlementDst() public {
+        _simpleOpen();
+        _simpleFill();
+        _simpleSettleDst();
+    }
 
-    // function test_handleSettlementSrc() public {
-    //     _simpleOpen();
-    //     _simpleFill();
-    //     _simpleSettleDst();
-    //     _simpleSettleSrc();
-    // }
+    function test_handleSettlementSrc() public {
+        _simpleOpen();
+        _simpleFill();
+        _simpleSettleDst();
+        _simpleSettleSrc();
+    }
 
     function test_handleRefund() public {
         _simpleOpen();
