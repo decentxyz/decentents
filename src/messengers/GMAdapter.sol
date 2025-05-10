@@ -9,8 +9,6 @@ import {Router7683Message} from "../libs/Route7683Message.sol";
 import {GhostGateway} from "../GhostGateway.sol";
 
 contract GMAdapter is BaseMessenger, GhostMessenger {
-    // mapping (uint256 chainId => address dstAdapter) dstAdapters;
-    // error NoDstAdapter();
     constructor(
         address _hub7683,
         address _relayer,
@@ -25,8 +23,6 @@ contract GMAdapter is BaseMessenger, GhostMessenger {
         bytes calldata extraArgs
     ) internal virtual override {
         (uint256 timestamp, uint256 value, address to, bytes memory sig) = abi.decode(extraArgs, (uint256, uint256, address, bytes));
-        // if (dstAdapters[_originChainId] == address(0)) revert NoDstAdapter();
-        // address to = dstAdapters[_originChainId];
         this.gmSend{value: value}(
           _originChainId,
           to,
@@ -43,9 +39,7 @@ contract GMAdapter is BaseMessenger, GhostMessenger {
         bytes calldata extraArgs
     ) internal virtual override {
         (uint256 timestamp, uint256 value, address to, bytes memory sig) = abi.decode(extraArgs, (uint256, uint256, address, bytes));
-        // if (dstAdapters[_originChainId] == address(0)) revert NoDstAdapter();
-        // address to = dstAdapters[_originChainId];
-        this.gmSend(
+        this.gmSend{value: value}(
           _originChainId,
           to,
           Router7683Message.encodeRefund(_orderIds),
@@ -57,7 +51,6 @@ contract GMAdapter is BaseMessenger, GhostMessenger {
 
     function _gmReceive(
         uint256 srcChainId,
-        uint256,
         bytes calldata message
     ) internal virtual override {
         (
@@ -65,7 +58,6 @@ contract GMAdapter is BaseMessenger, GhostMessenger {
             bytes32[] memory _orderIds,
             bytes[] memory _ordersFillerData
         ) = Router7683Message.decode(message);
-        // uint256 _originChainId = domainToChainId[_origin];
         GhostGateway(hub7683).handleMessageRecieved(
             _settle,
             _orderIds,
