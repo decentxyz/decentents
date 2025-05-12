@@ -15,6 +15,7 @@ import {HyperlaneMessenger} from "../src/messengers/HyperlaneMessenger.sol";
 struct DecentChainData {
     uint256 chainId;
     uint32 domain;
+    address gmAdapter;
     address implementation;
     address mailbox;
     MessengerData[] messengers;
@@ -30,7 +31,9 @@ struct MessengerData {
 }
 
 struct Deployment {
+    address FEE_SIGNER;
     address PROXY_ADMIN_OWNER;
+    address RELAYER;
     address ROUTER_OWNER;
     DecentChainData[] chainData; 
 }
@@ -136,6 +139,16 @@ contract DecentScript is Script {
         revert("no hub found");
     }
 
+    function getGmAdapter(uint256 chainId) public view returns (address) {
+        Deployment memory deployment = readDeployments();
+        for (uint i = 0; i < deployment.chainData.length; i++) {
+            if (deployment.chainData[i].chainId == chainId) {
+                return deployment.chainData[i].gmAdapter;
+            }
+        }
+        revert("no gmadapter found");
+    }
+
     function getHyperlaneProxy(uint256 chainId) public view returns (address) {
         Deployment memory deployment = readDeployments();
         for (uint i = 0; i < deployment.chainData.length; i++) {
@@ -166,4 +179,16 @@ contract DecentScript is Script {
         Deployment memory deployment = readDeployments();
         return deployment.PROXY_ADMIN_OWNER;
     }
+
+    function getRelayer() public view returns (address) {
+        Deployment memory deployment = readDeployments();
+        return deployment.RELAYER;
+    }
+
+    function getFeeSigner() public view returns (address) {
+        Deployment memory deployment = readDeployments();
+        return deployment.FEE_SIGNER;
+    }
+
+
 }

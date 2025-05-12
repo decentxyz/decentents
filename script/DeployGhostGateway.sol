@@ -9,6 +9,7 @@ import {GasRouter} from "@hyperlane-xyz/client/GasRouter.sol";
 import {TransparentUpgradeableProxy} from "@openzeppelin/contracts/proxy/transparent/TransparentUpgradeableProxy.sol";
 
 import {GhostGateway} from "../src/GhostGateway.sol";
+import {GMAdapter} from "../src/messengers/GMAdapter.sol";
 import {HyperlaneMessenger} from "../src/messengers/HyperlaneMessenger.sol";
 import {OwnableProxyAdmin} from "./OwnableProxyAdmin.sol";
 import {ProxyAdmin} from "@openzeppelin/contracts/proxy/transparent/ProxyAdmin.sol";
@@ -17,12 +18,12 @@ import {ProxyAdmin} from "@openzeppelin/contracts/proxy/transparent/ProxyAdmin.s
 
 /// @dev See the Solidity Scripting tutorial: https://book.getfoundry.sh/tutorials/solidity-scripting
 // forge script script/DeployGhostGateway.sol:DeployGhostGateway --chain base --rpc-url $BASE_RPC_URL --etherscan-api-key $BASESCAN_API_KEY --broadcast --verify -vvvv
-contract DeployGateway is DecentScript {
+contract DeployGhostGateway is DecentScript {
     function run() public {
         uint256 deployerPrivateKey = vm.envUint("DEPLOYER_PK");
 
         // string memory ROUTER_SALT = vm.envString("GhostGateway_SALT");
-        string memory ROUTER_SALT = 'GHOST';
+        string memory ROUTER_SALT = 'GHOSTv01';
         // address permit2 = vm.envAddress("PERMIT2");
         address permit2 = 0x000000000022D473030F116dDEE9F6B43aC78BA3;
         // address proxyAdminOwner = vm.envOr("PROXY_ADMIN_OWNER", address(0));
@@ -49,6 +50,50 @@ contract DeployGateway is DecentScript {
         console2.log("Router Proxy:", address(proxy));
         console2.log("Implementation:", routerImpl);
         console2.log("ProxyAdmin:", address(proxyAdmin));
+    }
+}
+
+contract DeployGhostMessenger is DecentScript {
+    function run() public {
+        uint256 deployerPrivateKey = vm.envUint("DEPLOYER_PK");
+        uint256 chainId = block.chainid;
+        string memory ROUTER_SALT = 'GHOSTv01';
+        address hub7683 = getRouterProxy(chainId);
+        address relayer = getRelayer();
+        address fee_validator = getFeeSigner();
+        address routerOwner = getRouterOwner();
+
+        vm.startBroadcast(deployerPrivateKey);
+        GMAdapter gmMessenger = new GMAdapter{salt: keccak256(abi.encode(ROUTER_SALT))}(hub7683, relayer, routerOwner, fee_validator);
+        vm.stopBroadcast();
+        console2.log('deployed gmAdapter with address: ', address(gmMessenger));
+    }
+}
+
+contract Link is DecentScript {
+    function run() public {
+        // ADD GHOST ADDRESS HERE FOR CHAIN:
+        uint256 chainId = block.chainid;
+        address gmAddress = getGmAdapter(chainId);
+        GMAdapter ghostSrc = GMAdapter(gmAddress);
+        address hub7683 = getRouterProxy(chainId);
+        uint256[] memory chainIds = getChainIds(chainId);
+        uint256 deployerPrivateKey = vm.envUint("DEPLOYER_PK");
+
+        vm.startBroadcast(deployerPrivateKey);
+        for (uint256 i = 0; i < chainIds.length; i++) {
+            uint256 dstChainId = chainIds[i];
+            address dstGmAdapter = getGmAdapter(dstChainId);
+            GhostGateway(hub7683).addDefaultMessenger(dstChainId, address(gmAddress));
+            ghostSrc.setPeer(dstChainId, dstGmAdapter);
+        }
+        GhostGateway(hub7683).addApprovedRouter(gmAddress);
+
+        vm.stopBroadcast();
+        // ghostSrc.addDefaultMessenger(srcChainId, address(gmSrc));
+        // ghostSrc.addApprovedRouter(address(gmSrc));
+        // ghostSrc.addApprovedRouter(address(gmDst));
+        // gmSrc.setPeer(dstChainId, address(gmDst));
     }
 }
 
