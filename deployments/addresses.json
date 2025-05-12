@@ -12,7 +12,7 @@
       "mailbox": "0x979Ca5202784112f4738403dBec5D0F3B9daabB9",
       "domain": 42161,
       "chainId": 42161,
-      "gmAdapter": "0x6397aA3dD67326bDF4803C62BbE71255Cb4F39C6",
+      "gmAdapter": "0x57B9d417331085cad71308bE74BB8fee77eC7D98",
       "messengers": [{
         "implementation": "0xAE3C03D9785542211AAd9D7E1879121a69dAa12b",
         "messengerName": "hyperlane",
@@ -27,7 +27,7 @@
     "mailbox": "0xeA87ae93Fa0019a82A727bfd3eBd1cFCa8f64f1D",
     "domain": 8453,
     "chainId": 8453,
-    "gmAdapter": "0x6397aA3dD67326bDF4803C62BbE71255Cb4F39C6",
+    "gmAdapter": "0x57B9d417331085cad71308bE74BB8fee77eC7D98",
     "messengers": [{
       "implementation": "0x6B27Aa0aFa85922455e4D3c39C0B0959ac84B343",
       "messengerName": "hyperlane",
