@@ -22,10 +22,9 @@ contract GMAdapter is BaseMessenger, GhostMessenger {
         uint256 _originChainId,
         bytes calldata extraArgs
     ) internal virtual override {
-        (uint256 timestamp, uint256 value, address to, bytes memory sig) = abi.decode(extraArgs, (uint256, uint256, address, bytes));
+        (uint256 timestamp, uint256 value, bytes memory sig) = abi.decode(extraArgs, (uint256, uint256, bytes));
         this.gmSend{value: value}(
           _originChainId,
-          to,
           Router7683Message.encodeSettle(_orderIds, _ordersFillerData),
           timestamp,
           value,
@@ -38,10 +37,9 @@ contract GMAdapter is BaseMessenger, GhostMessenger {
         uint256 _originChainId,
         bytes calldata extraArgs
     ) internal virtual override {
-        (uint256 timestamp, uint256 value, address to, bytes memory sig) = abi.decode(extraArgs, (uint256, uint256, address, bytes));
+        (uint256 timestamp, uint256 value, bytes memory sig) = abi.decode(extraArgs, (uint256, uint256, bytes));
         this.gmSend{value: value}(
           _originChainId,
-          to,
           Router7683Message.encodeRefund(_orderIds),
           timestamp,
           value,

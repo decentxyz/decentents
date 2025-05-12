@@ -189,10 +189,10 @@ contract GhostTest is Test {
         bytes memory message = Router7683Message.encodeSettle(_orderIds, _ordersFillerData);
         uint256 timestamp = block.timestamp + 20_000;
         uint256 val = 0.01 ether;
-        bytes memory sig = getSignature(abi.encode(dstChainId, address(gmSrc), message, timestamp, val));
+        bytes memory sig = getSignature(abi.encode(srcChainId, address(gmSrc), message, timestamp, val));
         // settle(bytes32[] calldata _orderIds, bytes calldata extraArgs)
         vm.prank(solver);
-        ghostDst.settle{value: val}(_orderIds, abi.encode(timestamp,val,address(gmSrc),sig));
+        ghostDst.settle{value: val}(_orderIds, abi.encode(timestamp,val,sig));
         // (uint256 timestamp, bytes memory sig)
         // bytes memory extraArgs = abi.encode(, 'ah');
         assertEq(relayer.balance, 0.01 ether);
@@ -225,9 +225,9 @@ contract GhostTest is Test {
         bytes memory message = Router7683Message.encodeRefund(_orderIds);
         uint256 timestamp = block.timestamp + 20_000;
         uint256 val = 0.01 ether;
-        bytes memory sig = getSignature(abi.encode(dstChainId, address(gmSrc), message, timestamp, val));
+        bytes memory sig = getSignature(abi.encode(srcChainId, address(gmSrc), message, timestamp, val));
         vm.prank(solver);
-        ghostDst.refund{value: val}(_orderDatas, abi.encode(timestamp,val,address(gmSrc),sig));
+        ghostDst.refund{value: val}(_orderDatas, abi.encode(timestamp,val,sig));
         assertEq(relayer.balance, 0.01 ether);
         assertEq(uint8(ghostDst.orderStatus(_orderId)),uint8(OrderStatus.REFUNDED));
     }
