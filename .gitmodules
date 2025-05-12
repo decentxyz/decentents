@@ -4,3 +4,6 @@
 [submodule "lib/ghost-messenger"]
 	path = lib/ghost-messenger
 	url = https://github.com/decentxyz/ghost-messenger
+[submodule "lib/solmate"]
+	path = lib/solmate
+	url = https://github.com/transmissions11/solmate
