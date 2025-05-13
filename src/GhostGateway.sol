@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: UNLICENSED
 pragma solidity 0.8.25;
 
-import { Base7683 } from "./Base7683.sol";
-import { OrderData, OrderEncoder, OrderStatus } from "./libs/OrderEncoder.sol";
-import { Router7683Message} from "./libs/Route7683Message.sol";
+import {Base7683} from "./Base7683.sol";
+import {OrderData, OrderEncoder, OrderStatus} from "./libs/OrderEncoder.sol";
+import {Router7683Message} from "./libs/Route7683Message.sol";
 import {TypeCasts} from "./libs/TypeCasts.sol";
 import {IMessenger} from "./messengers/IMessenger.sol";
 
@@ -32,9 +32,7 @@ contract GhostGateway is Base7683 {
 
     // ============ Constructor ============
 
-    constructor(
-        address _permit2
-    ) Base7683(_permit2) {}
+    constructor(address _permit2) Base7683(_permit2) {}
 
     // ============ Initializers ============
 
@@ -58,17 +56,13 @@ contract GhostGateway is Base7683 {
         uint256 _msgOriginChainId
     ) public {
         if (!isApprovedRouter(msg.sender)) revert OnlyApprovedRouter(msg.sender);
-        for (uint i = 0; i < _orderIds.length; i++) {
+        for (uint256 i = 0; i < _orderIds.length; i++) {
             // check if the order is opened to ensure it belongs to this domain, skip otherwise
             if (orderStatus[_orderIds[i]] != OrderStatus.OPENED) continue;
 
             if (_settle) {
-                (,bytes32 _receiver) = abi.decode(_ordersFillerData[i], (bool, bytes32));
-                _settleOrder(
-                    _orderIds[i],
-                    _receiver,
-                    _msgOriginChainId
-                );
+                (, bytes32 _receiver) = abi.decode(_ordersFillerData[i], (bool, bytes32));
+                _settleOrder(_orderIds[i], _receiver, _msgOriginChainId);
             } else {
                 _refundOrder(_orderIds[i], _msgOriginChainId);
             }
@@ -83,29 +77,20 @@ contract GhostGateway is Base7683 {
     ) internal virtual override {
         uint256 originChain = orders[_orderIds[0]].srcChain;
         IMessenger(_messagingRouter).handleMessengerSettlement{value: msg.value}(
-            _orderIds,
-            _ordersFillerData,
-            originChain,
-            extraArgs
+            _orderIds, _ordersFillerData, originChain, extraArgs
         );
     }
 
-    function _handleRefund(
-        bytes32[] memory _orderIds,
-        address _messagingRouter,
-        bytes calldata extraArgs
-    ) internal virtual override {
+    function _handleRefund(bytes32[] memory _orderIds, address _messagingRouter, bytes calldata extraArgs)
+        internal
+        virtual
+        override
+    {
         uint256 originChain = orders[_orderIds[0]].srcChain;
-        IMessenger(_messagingRouter).handleMessengerRefund{value: msg.value}(
-            _orderIds,
-            originChain,
-            extraArgs
-        );
+        IMessenger(_messagingRouter).handleMessengerRefund{value: msg.value}(_orderIds, originChain, extraArgs);
     }
 
-    function _mustHaveRemoteCounterpart(
-        uint256 _chainId
-    ) internal view virtual override returns (bytes32) {
+    function _mustHaveRemoteCounterpart(uint256 _chainId) internal view virtual override returns (bytes32) {
         return TypeCasts.addressToBytes32(getDefaultMessenger(_chainId));
     }
 }

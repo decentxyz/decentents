@@ -15,8 +15,8 @@ import {
     IDestinationSettler
 } from "../src/ERC7683/IERC7683.sol";
 import {Router7683Message} from "../src/libs/Route7683Message.sol";
-import {UtbOrderParams, OrderData, OrderEncoder, OrderStatus } from "../src/libs/OrderEncoder.sol";
-import { TypeCasts } from "@hyperlane-xyz/libs/TypeCasts.sol";
+import {UtbOrderParams, OrderData, OrderEncoder, OrderStatus} from "../src/libs/OrderEncoder.sol";
+import {TypeCasts} from "@hyperlane-xyz/libs/TypeCasts.sol";
 import "@openzeppelin/contracts/token/ERC20/ERC20.sol";
 
 contract GhostTest is Test {
@@ -53,8 +53,8 @@ contract GhostTest is Test {
         // setup signer
         (fee_validator, fee_validator_pk) = makeAddrAndKey("SIGNER");
         // create gm adapter + add as a messenger
-        gmSrc = new GMAdapter(address(ghostSrc),relayer, owner,fee_validator);
-        gmDst = new GMAdapter(address(ghostDst),relayer, owner,fee_validator);
+        gmSrc = new GMAdapter(address(ghostSrc), relayer, owner, fee_validator);
+        gmDst = new GMAdapter(address(ghostDst), relayer, owner, fee_validator);
         vm.startPrank(owner);
         ghostSrc.addDefaultMessenger(srcChainId, address(gmSrc));
         ghostSrc.addApprovedRouter(address(gmSrc));
@@ -117,22 +117,22 @@ contract GhostTest is Test {
     }
 
     function _simpleOpen() internal returns (bytes32 orderId) {
-        OnchainCrossChainOrder memory order = _gen_basic_order(); 
+        OnchainCrossChainOrder memory order = _gen_basic_order();
         uint256 alice_balance = ERC20(token_1).balanceOf(alice);
         assertEq(ERC20(token_1).balanceOf(address(ghostSrc)), 0);
         vm.startPrank(alice);
         ERC20(token_1).approve(address(ghostSrc), 100);
         ghostSrc.open(order);
         vm.stopPrank();
-        assertEq(ERC20(token_1).balanceOf(alice), alice_balance-100);
+        assertEq(ERC20(token_1).balanceOf(alice), alice_balance - 100);
         assertEq(ERC20(token_1).balanceOf(address(ghostSrc)), 100);
         orderId = _helperGetOrderId(OrderEncoder.decode(order.orderData));
         // ghostSrc.orderStatus(orderId);
-        assertEq(uint8(ghostSrc.orderStatus(orderId)),uint8(OrderStatus.OPENED));
+        assertEq(uint8(ghostSrc.orderStatus(orderId)), uint8(OrderStatus.OPENED));
     }
 
     function _simpleFill() internal {
-        OnchainCrossChainOrder memory order = _gen_basic_order(); 
+        OnchainCrossChainOrder memory order = _gen_basic_order();
         bytes32 orderId = _helperGetOrderId(OrderEncoder.decode(order.orderData));
         bool bypassUTB = true;
         bytes memory _fillerData = abi.encode(bypassUTB, TypeCasts.addressToBytes32(solver));
@@ -144,7 +144,7 @@ contract GhostTest is Test {
         vm.stopPrank();
         assertEq(ERC20(token_2).balanceOf(address(solver)), solver_balance - 50);
         assertEq(ERC20(token_2).balanceOf(address(alice)), alice_balance + 50);
-        assertEq(uint8(ghostDst.orderStatus(orderId)),uint8(OrderStatus.FILLED));
+        assertEq(uint8(ghostDst.orderStatus(orderId)), uint8(OrderStatus.FILLED));
     }
 
     function getSignature(bytes memory inputBytes) public view returns (bytes memory signature) {
@@ -192,11 +192,11 @@ contract GhostTest is Test {
         bytes memory sig = getSignature(abi.encode(srcChainId, address(gmSrc), message, timestamp, val));
         // settle(bytes32[] calldata _orderIds, bytes calldata extraArgs)
         vm.prank(solver);
-        ghostDst.settle{value: val}(_orderIds, abi.encode(timestamp,val,sig));
+        ghostDst.settle{value: val}(_orderIds, abi.encode(timestamp, val, sig));
         // (uint256 timestamp, bytes memory sig)
         // bytes memory extraArgs = abi.encode(, 'ah');
         assertEq(relayer.balance, 0.01 ether);
-        assertEq(uint8(ghostDst.orderStatus(_orderId)),uint8(OrderStatus.SETTLED));
+        assertEq(uint8(ghostDst.orderStatus(_orderId)), uint8(OrderStatus.SETTLED));
     }
 
     function _simpleSettleSrc() internal {
@@ -212,7 +212,7 @@ contract GhostTest is Test {
         vm.prank(relayer);
         gmSrc.gmReceive(srcChainId, address(gmDst), message);
         assertEq(ERC20(token_1).balanceOf(solver), solver_balance + 100);
-        assertEq(uint8(ghostSrc.orderStatus(_orderId)),uint8(OrderStatus.SETTLED));
+        assertEq(uint8(ghostSrc.orderStatus(_orderId)), uint8(OrderStatus.SETTLED));
     }
 
     function _simpleRefundDst() internal {
@@ -227,9 +227,9 @@ contract GhostTest is Test {
         uint256 val = 0.01 ether;
         bytes memory sig = getSignature(abi.encode(srcChainId, address(gmSrc), message, timestamp, val));
         vm.prank(solver);
-        ghostDst.refund{value: val}(_orderDatas, abi.encode(timestamp,val,sig));
+        ghostDst.refund{value: val}(_orderDatas, abi.encode(timestamp, val, sig));
         assertEq(relayer.balance, 0.01 ether);
-        assertEq(uint8(ghostDst.orderStatus(_orderId)),uint8(OrderStatus.REFUNDED));
+        assertEq(uint8(ghostDst.orderStatus(_orderId)), uint8(OrderStatus.REFUNDED));
     }
 
     function _simpleRefundSrc() internal {
@@ -246,7 +246,7 @@ contract GhostTest is Test {
         vm.prank(relayer);
         gmSrc.gmReceive(srcChainId, address(gmDst), message);
         assertEq(ERC20(token_1).balanceOf(alice), alice_balance + 100);
-        assertEq(uint8(ghostSrc.orderStatus(_orderId)),uint8(OrderStatus.REFUNDED));
+        assertEq(uint8(ghostSrc.orderStatus(_orderId)), uint8(OrderStatus.REFUNDED));
     }
 
     function _helperGetOrderId(OrderData memory orderData) internal pure returns (bytes32) {
@@ -255,7 +255,6 @@ contract GhostTest is Test {
 
     function test_Open() public {
         _simpleOpen();
-
     }
 
     function test_Fill() public {
@@ -282,7 +281,6 @@ contract GhostTest is Test {
         _simpleRefundDst();
         _simpleRefundSrc();
     }
-
 
     // function test_Revert_handleRefundNoTime() public {
     //     _simpleOpen();

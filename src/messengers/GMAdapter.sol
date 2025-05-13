@@ -4,17 +4,15 @@ pragma solidity 0.8.25;
 import {GhostMessenger} from "@ghostMessenger/GhostMessenger.sol";
 import {GasRouter} from "@hyperlane-xyz/client/GasRouter.sol";
 import {BaseMessenger} from "./BaseMessenger.sol";
-import { TypeCasts } from "../libs/TypeCasts.sol";
+import {TypeCasts} from "../libs/TypeCasts.sol";
 import {Router7683Message} from "../libs/Route7683Message.sol";
 import {GhostGateway} from "../GhostGateway.sol";
 
 contract GMAdapter is BaseMessenger, GhostMessenger {
-    constructor(
-        address _hub7683,
-        address _relayer,
-        address _owner,
-        address _feeValidator
-    ) BaseMessenger(_hub7683) GhostMessenger(_relayer, _owner, _feeValidator) {}
+    constructor(address _hub7683, address _relayer, address _owner, address _feeValidator)
+        BaseMessenger(_hub7683)
+        GhostMessenger(_relayer, _owner, _feeValidator)
+    {}
 
     function _handleMessengerSettlement(
         bytes32[] memory _orderIds,
@@ -24,56 +22,32 @@ contract GMAdapter is BaseMessenger, GhostMessenger {
     ) internal virtual override {
         (uint256 timestamp, uint256 value, bytes memory sig) = abi.decode(extraArgs, (uint256, uint256, bytes));
         this.gmSend{value: value}(
-          _originChainId,
-          Router7683Message.encodeSettle(_orderIds, _ordersFillerData),
-          timestamp,
-          value,
-          sig
+            _originChainId, Router7683Message.encodeSettle(_orderIds, _ordersFillerData), timestamp, value, sig
         );
     }
 
-    function _handleMessengerRefund(
-        bytes32[] memory _orderIds,
-        uint256 _originChainId,
-        bytes calldata extraArgs
-    ) internal virtual override {
+    function _handleMessengerRefund(bytes32[] memory _orderIds, uint256 _originChainId, bytes calldata extraArgs)
+        internal
+        virtual
+        override
+    {
         (uint256 timestamp, uint256 value, bytes memory sig) = abi.decode(extraArgs, (uint256, uint256, bytes));
-        this.gmSend{value: value}(
-          _originChainId,
-          Router7683Message.encodeRefund(_orderIds),
-          timestamp,
-          value,
-          sig
-        );
+        this.gmSend{value: value}(_originChainId, Router7683Message.encodeRefund(_orderIds), timestamp, value, sig);
     }
 
-    function _gmReceive(
-        uint256 srcChainId,
-        bytes calldata message
-    ) internal virtual override {
-        (
-            bool _settle,
-            bytes32[] memory _orderIds,
-            bytes[] memory _ordersFillerData
-        ) = Router7683Message.decode(message);
-        GhostGateway(hub7683).handleMessageRecieved(
-            _settle,
-            _orderIds,
-            _ordersFillerData,
-            srcChainId
-        );
+    function _gmReceive(uint256 srcChainId, bytes calldata message) internal virtual override {
+        (bool _settle, bytes32[] memory _orderIds, bytes[] memory _ordersFillerData) = Router7683Message.decode(message);
+        GhostGateway(hub7683).handleMessageRecieved(_settle, _orderIds, _ordersFillerData, srcChainId);
     }
 
-    function quoteDstGasAndFees(
-        uint256 dstChain,
-        bytes calldata additionalArgs
-    ) public view override returns (uint256 amount) {}
+    function quoteDstGasAndFees(uint256 dstChain, bytes calldata additionalArgs)
+        public
+        view
+        override
+        returns (uint256 amount)
+    {}
 
-    function _messagingIdToChainId(
-        bytes32 _messageId
-    ) internal virtual override returns (uint256) {}
+    function _messagingIdToChainId(bytes32 _messageId) internal virtual override returns (uint256) {}
 
-    function _chainIdToMessagingId(
-        uint256 _chainIdId
-    ) internal virtual override returns (bytes32) {}
+    function _chainIdToMessagingId(uint256 _chainIdId) internal virtual override returns (bytes32) {}
 }

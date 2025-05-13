@@ -35,7 +35,7 @@ struct Deployment {
     address PROXY_ADMIN_OWNER;
     address RELAYER;
     address ROUTER_OWNER;
-    DecentChainData[] chainData; 
+    DecentChainData[] chainData;
 }
 
 /// @dev See the Solidity Scripting tutorial: https://book.getfoundry.sh/tutorials/solidity-scripting
@@ -53,7 +53,7 @@ contract DecentScript is Script {
         Deployment memory deployment = readDeployments();
         uint256 length = deployment.chainData.length;
         domains = new uint32[](length);
-        for (uint i = 0; i < length; i++) {
+        for (uint256 i = 0; i < length; i++) {
             DecentChainData memory chainData = deployment.chainData[i];
             domains[i] = chainData.domain;
         }
@@ -63,7 +63,7 @@ contract DecentScript is Script {
         Deployment memory deployment = readDeployments();
         uint256 length = deployment.chainData.length;
         routers = new bytes32[](length);
-        for (uint i = 0; i < length; i++) {
+        for (uint256 i = 0; i < length; i++) {
             DecentChainData memory chainData = deployment.chainData[i];
             routers[i] = TypeCasts.addressToBytes32(chainData.routerProxy);
         }
@@ -73,7 +73,7 @@ contract DecentScript is Script {
         Deployment memory deployment = readDeployments();
         uint256 length = deployment.chainData.length;
         chainIds = new uint256[](length);
-        for (uint i = 0; i < length; i++) {
+        for (uint256 i = 0; i < length; i++) {
             DecentChainData memory chainData = deployment.chainData[i];
             chainIds[i] = chainData.chainId;
         }
@@ -83,8 +83,8 @@ contract DecentScript is Script {
         Deployment memory deployment = readDeployments();
         uint256 length = deployment.chainData.length;
         domains = new uint32[](length - 1);
-        uint j = 0;
-        for (uint i = 0; i < length; i++) {
+        uint256 j = 0;
+        for (uint256 i = 0; i < length; i++) {
             DecentChainData memory chainData = deployment.chainData[i];
             if (chainData.chainId == chainId) continue;
             domains[j] = chainData.domain;
@@ -96,8 +96,8 @@ contract DecentScript is Script {
         Deployment memory deployment = readDeployments();
         uint256 length = deployment.chainData.length;
         routers = new bytes32[](length - 1);
-        uint j = 0;
-        for (uint i = 0; i < length; i++) {
+        uint256 j = 0;
+        for (uint256 i = 0; i < length; i++) {
             DecentChainData memory chainData = deployment.chainData[i];
             address hyperlaneRouter = chainData.messengers[0].messengerProxy;
             if (chainData.chainId == chainId) continue;
@@ -110,8 +110,8 @@ contract DecentScript is Script {
         Deployment memory deployment = readDeployments();
         uint256 length = deployment.chainData.length;
         chainIds = new uint256[](length - 1);
-        uint j = 0;
-        for (uint i = 0; i < length; i++) {
+        uint256 j = 0;
+        for (uint256 i = 0; i < length; i++) {
             DecentChainData memory chainData = deployment.chainData[i];
             if (chainData.chainId == chainId) continue;
             chainIds[j] = chainData.chainId;
@@ -121,7 +121,7 @@ contract DecentScript is Script {
 
     function getMailbox(uint256 chainId) public view returns (address) {
         Deployment memory deployment = readDeployments();
-        for (uint i = 0; i < deployment.chainData.length; i++) {
+        for (uint256 i = 0; i < deployment.chainData.length; i++) {
             if (deployment.chainData[i].chainId == chainId) {
                 return deployment.chainData[i].mailbox;
             }
@@ -131,7 +131,7 @@ contract DecentScript is Script {
 
     function getRouterProxy(uint256 chainId) public view returns (address) {
         Deployment memory deployment = readDeployments();
-        for (uint i = 0; i < deployment.chainData.length; i++) {
+        for (uint256 i = 0; i < deployment.chainData.length; i++) {
             if (deployment.chainData[i].chainId == chainId) {
                 return deployment.chainData[i].routerProxy;
             }
@@ -141,7 +141,7 @@ contract DecentScript is Script {
 
     function getGmAdapter(uint256 chainId) public view returns (address) {
         Deployment memory deployment = readDeployments();
-        for (uint i = 0; i < deployment.chainData.length; i++) {
+        for (uint256 i = 0; i < deployment.chainData.length; i++) {
             if (deployment.chainData[i].chainId == chainId) {
                 return deployment.chainData[i].gmAdapter;
             }
@@ -151,7 +151,7 @@ contract DecentScript is Script {
 
     function getHyperlaneProxy(uint256 chainId) public view returns (address) {
         Deployment memory deployment = readDeployments();
-        for (uint i = 0; i < deployment.chainData.length; i++) {
+        for (uint256 i = 0; i < deployment.chainData.length; i++) {
             if (deployment.chainData[i].chainId == chainId) {
                 return deployment.chainData[i].messengers[0].messengerProxy;
             }
@@ -161,7 +161,7 @@ contract DecentScript is Script {
 
     function getProxyAdmin(uint256 chainId) public view returns (address) {
         Deployment memory deployment = readDeployments();
-        for (uint i = 0; i < deployment.chainData.length; i++) {
+        for (uint256 i = 0; i < deployment.chainData.length; i++) {
             if (deployment.chainData[i].chainId == chainId) {
                 return deployment.chainData[i].proxyAdmin;
             }
@@ -173,7 +173,6 @@ contract DecentScript is Script {
         Deployment memory deployment = readDeployments();
         return deployment.ROUTER_OWNER;
     }
-
 
     function getProxyAdminOwner() public view returns (address) {
         Deployment memory deployment = readDeployments();
@@ -189,6 +188,4 @@ contract DecentScript is Script {
         Deployment memory deployment = readDeployments();
         return deployment.FEE_SIGNER;
     }
-
-
 }

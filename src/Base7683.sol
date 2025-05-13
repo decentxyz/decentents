@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: UNLICENSED
 pragma solidity 0.8.25;
 
-import { IERC20 } from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
-import { SafeERC20 } from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
-import { TypeCasts } from "@hyperlane-xyz/libs/TypeCasts.sol";
-import { IPermit2, ISignatureTransfer } from "@uniswap/permit2/src/interfaces/IPermit2.sol";
+import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
+import {TypeCasts} from "@hyperlane-xyz/libs/TypeCasts.sol";
+import {IPermit2, ISignatureTransfer} from "@uniswap/permit2/src/interfaces/IPermit2.sol";
 import {MessagingRouter} from "./utils/MessagingRouter.sol";
 
 import {
@@ -16,7 +16,7 @@ import {
     IOriginSettler,
     IDestinationSettler
 } from "./ERC7683/IERC7683.sol";
-import { OrderData, UtbOrderParams, OrderEncoder, OrderStatus } from "./libs/OrderEncoder.sol";
+import {OrderData, UtbOrderParams, OrderEncoder, OrderStatus} from "./libs/OrderEncoder.sol";
 
 abstract contract Base7683 is MessagingRouter, IOriginSettler, IDestinationSettler {
     // ============ Libraries ============
@@ -32,14 +32,14 @@ abstract contract Base7683 is MessagingRouter, IOriginSettler, IDestinationSettl
 
     string public constant witnessTypeString =
         "GaslessCrossChainOrder witness)GaslessCrossChainOrder(address originSettler,address user,uint256 nonce,uint64 originChainId,uint32 openDeadline,uint32 fillDeadline,bytes32 orderDataType,bytes orderData)TokenPermissions(address token,uint256 amount)";
-    
+
     struct Settlement {
         address router;
         bytes[] orderIds;
         bytes[] orderFillerData;
         uint8 count;
     }
-    
+
     // ============ Public Storage ============
 
     // mapping(address sender => uint256 nonce) public senderNonce;
@@ -94,13 +94,7 @@ abstract contract Base7683 is MessagingRouter, IOriginSettler, IDestinationSettl
     /// @param order The GaslessCrossChainOrder definition
     /// @param signature The user's signature over the order
     /// NOT USED originFillerData Any filler-defined data required by the settler
-    function openFor(
-        GaslessCrossChainOrder calldata order,
-        bytes calldata signature,
-        bytes calldata
-    )
-        external
-    {
+    function openFor(GaslessCrossChainOrder calldata order, bytes calldata signature, bytes calldata) external {
         if (block.timestamp > order.openDeadline) revert OrderOpenExpired();
 
         (ResolvedCrossChainOrder memory resolvedOrder, OrderData memory orderData) =
@@ -150,10 +144,7 @@ abstract contract Base7683 is MessagingRouter, IOriginSettler, IDestinationSettl
     /// @param order The GaslessCrossChainOrder definition
     /// NOT USED originFillerData Any filler-defined data required by the settler
     /// @return resolvedOrder ResolvedCrossChainOrder hydrated order data including the inputs and outputs of the order
-    function resolveFor(
-        GaslessCrossChainOrder calldata order,
-        bytes calldata
-    )
+    function resolveFor(GaslessCrossChainOrder calldata order, bytes calldata)
         public
         view
         returns (ResolvedCrossChainOrder memory resolvedOrder)
@@ -185,7 +176,7 @@ abstract contract Base7683 is MessagingRouter, IOriginSettler, IDestinationSettl
     /// @param _originData Data emitted on the origin to parameterize the fill
     /// @param _fillerData Data provided by the filler to inform the fill or express their preferences. It should
     /// contain the bytes32 encoded address of the receiver which is the used at settlement time
-    function fill(bytes32 _orderId, bytes calldata _originData, bytes calldata _fillerData) external virtual payable {
+    function fill(bytes32 _orderId, bytes calldata _originData, bytes calldata _fillerData) external payable virtual {
         OrderData memory orderData = OrderEncoder.decode(_originData);
 
         if (!_checkValidFiller(orderData, msg.sender)) revert InvalidFiller(msg.sender);
@@ -202,7 +193,7 @@ abstract contract Base7683 is MessagingRouter, IOriginSettler, IDestinationSettl
         emit Filled(_orderId, _originData, _fillerData);
 
         UtbOrderParams memory utbOrderParams = OrderEncoder.decodeUtbParams(orderData.data);
-        (bool useCustomRoute, ) = abi.decode(_fillerData, (bool, bytes32));
+        (bool useCustomRoute,) = abi.decode(_fillerData, (bool, bytes32));
         if (useCustomRoute) {
             if (utbOrderParams.utbOnly) revert InvalidFill();
             address recipient = TypeCasts.bytes32ToAddress(orderData.recipient);
@@ -212,26 +203,27 @@ abstract contract Base7683 is MessagingRouter, IOriginSettler, IDestinationSettl
             } else {
                 IERC20(outputToken).safeTransferFrom(msg.sender, recipient, orderData.amountOut);
             }
-        }
-        else {
+        } else {
             address paymentToken = TypeCasts.bytes32ToAddress(utbOrderParams.paymentToken);
             address utb = TypeCasts.bytes32ToAddress(utbOrderParams.utb);
             if (paymentToken != address(0)) {
                 IERC20(paymentToken).safeTransferFrom(msg.sender, address(this), utbOrderParams.value);
                 IERC20(paymentToken).approve(utb, utbOrderParams.value);
                 _callOrRevert(utb, utbOrderParams.callData, 0);
-            }
-            else {
+            } else {
                 _callOrRevert(utb, utbOrderParams.callData, utbOrderParams.value);
             }
         }
     }
 
-    function settle(bytes32[] calldata _orderIds, bytes calldata extraArgs) external virtual payable {
+    function settle(bytes32[] calldata _orderIds, bytes calldata extraArgs) external payable virtual {
         _settle(_orderIds, getDefaultMessenger(orders[_orderIds[0]].srcChain), extraArgs);
     }
 
-    function settleWithCustomRouter(bytes32[] calldata _orderIds, address messagingRouter, bytes calldata extraArgs) external payable {
+    function settleWithCustomRouter(bytes32[] calldata _orderIds, address messagingRouter, bytes calldata extraArgs)
+        external
+        payable
+    {
         _settle(_orderIds, messagingRouter, extraArgs);
     }
 
@@ -249,7 +241,7 @@ abstract contract Base7683 is MessagingRouter, IOriginSettler, IDestinationSettl
 
         emit Settle(_orderIds, ordersFillerData);
     }
-    
+
     function refund(OrderData[] memory _ordersData, bytes calldata extraArgs) external payable {
         bytes32[] memory orderIds = new bytes32[](_ordersData.length);
         for (uint256 i = 0; i < _ordersData.length; i += 1) {
@@ -302,11 +294,7 @@ abstract contract Base7683 is MessagingRouter, IOriginSettler, IDestinationSettl
         bytes memory _orderData,
         uint32 _openDeadline,
         uint32 _fillDeadline
-    )
-        internal
-        view
-        returns (ResolvedCrossChainOrder memory resolvedOrder, OrderData memory orderData)
-    {
+    ) internal view returns (ResolvedCrossChainOrder memory resolvedOrder, OrderData memory orderData) {
         if (_orderType != OrderEncoder.orderDataType()) revert InvalidOrderType(_orderType);
 
         orderData = OrderEncoder.decode(_orderData);
@@ -355,11 +343,7 @@ abstract contract Base7683 is MessagingRouter, IOriginSettler, IDestinationSettl
         });
     }
 
-    function _permitTransferFrom(
-        GaslessCrossChainOrder calldata order,
-        bytes calldata signature,
-        address receiver
-    )
+    function _permitTransferFrom(GaslessCrossChainOrder calldata order, bytes calldata signature, address receiver)
         internal
     {
         OrderData memory orderData = OrderEncoder.decode(order.orderData);
@@ -373,7 +357,7 @@ abstract contract Base7683 is MessagingRouter, IOriginSettler, IDestinationSettl
                 nonce: order.nonce,
                 deadline: order.openDeadline
             }),
-            ISignatureTransfer.SignatureTransferDetails({ to: receiver, requestedAmount: orderData.amountIn }),
+            ISignatureTransfer.SignatureTransferDetails({to: receiver, requestedAmount: orderData.amountIn}),
             order.user,
             witnessHash(order),
             witnessTypeString,
@@ -384,7 +368,7 @@ abstract contract Base7683 is MessagingRouter, IOriginSettler, IDestinationSettl
     /**
      * @dev This function is meant to be called by the inheriting contract when receiving a settle cross-chain message
      * from a remote domain counterpart
-    */
+     */
     function _settleOrder(bytes32 _orderId, bytes32 _receiver, uint256 _settlingDomain) internal {
         OrderData memory orderData = orders[_orderId];
 
@@ -410,7 +394,7 @@ abstract contract Base7683 is MessagingRouter, IOriginSettler, IDestinationSettl
     /**
      * @dev This function is meant to be called by the inheriting contract when receiving a refund cross-chain message
      * from a remote domain counterpart
-    */
+     */
     function _refundOrder(bytes32 _orderId, uint256 _refundingDomain) internal {
         OrderData memory orderData = orders[_orderId];
 
@@ -422,7 +406,7 @@ abstract contract Base7683 is MessagingRouter, IOriginSettler, IDestinationSettl
         address orderRecipient = TypeCasts.bytes32ToAddress(orderData.recipient);
 
         emit Refunded(_orderId, orderRecipient);
-        
+
         // refund order
         address inputToken = TypeCasts.bytes32ToAddress(orderData.inputToken);
         if (inputToken == address(0)) {
@@ -436,29 +420,36 @@ abstract contract Base7683 is MessagingRouter, IOriginSettler, IDestinationSettl
     //  * @dev This function is called during `settle` to handle the settlement of the orders, it is meant to be
     //  * implemented by the inheriting contract with specific settlement logic. i.e. sending a cross-chain message
     // */
-    function _handleSettlement(bytes32[] memory _orderIds, bytes[] memory _ordersFillerData, address messagingRouter, bytes calldata extraArgs) internal virtual;
+    function _handleSettlement(
+        bytes32[] memory _orderIds,
+        bytes[] memory _ordersFillerData,
+        address messagingRouter,
+        bytes calldata extraArgs
+    ) internal virtual;
 
     // /**
     //  * @dev This function is called during `refund` to handle the refund of the orders, it is meant to be
     //  * implemented by the inheriting contract with specific refund logic. i.e. sending a cross-chain message
     // */
-    function _handleRefund(bytes32[] memory _orderIds, address messagingRouter, bytes calldata extraArgs) internal virtual;
+    function _handleRefund(bytes32[] memory _orderIds, address messagingRouter, bytes calldata extraArgs)
+        internal
+        virtual;
 
     /**
      * @dev To be implemented by the inheriting contract with specific logic
-     * returns the address of its remote counterpart 
+     * returns the address of its remote counterpart
      * revert if it does not exist
-    */
+     */
     function _mustHaveRemoteCounterpart(uint256 chainId) internal view virtual returns (bytes32);
 
     function _callOrRevert(address to, bytes memory callData, uint256 amount) internal {
-        (bool sucess, ) = to.call{value: amount}(callData);
+        (bool sucess,) = to.call{value: amount}(callData);
         if (!sucess) revert FillCallFailed();
     }
 
     function _checkValidFiller(OrderData memory orderData, address filler) internal pure returns (bool) {
         if (orderData.fillers.length == 0) return true;
-        for (uint i = 0; i < orderData.fillers.length; i++) {
+        for (uint256 i = 0; i < orderData.fillers.length; i++) {
             address permittedFiller = TypeCasts.bytes32ToAddress(orderData.fillers[i]);
             if (permittedFiller == filler) return true;
         }

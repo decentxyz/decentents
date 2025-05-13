@@ -14,8 +14,6 @@ import {HyperlaneMessenger} from "../src/messengers/HyperlaneMessenger.sol";
 import {OwnableProxyAdmin} from "./OwnableProxyAdmin.sol";
 import {ProxyAdmin} from "@openzeppelin/contracts/proxy/transparent/ProxyAdmin.sol";
 
-
-
 /// @dev See the Solidity Scripting tutorial: https://book.getfoundry.sh/tutorials/solidity-scripting
 // forge script script/DeployGhostGateway.sol:DeployGhostGateway --chain base --rpc-url $BASE_RPC_URL --etherscan-api-key $BASESCAN_API_KEY --broadcast --verify -vvvv
 contract DeployGhostGateway is DecentScript {
@@ -23,14 +21,14 @@ contract DeployGhostGateway is DecentScript {
         uint256 deployerPrivateKey = vm.envUint("DEPLOYER_PK");
 
         // string memory ROUTER_SALT = vm.envString("GhostGateway_SALT");
-        string memory ROUTER_SALT = 'GHOSTv01';
+        string memory ROUTER_SALT = "GHOSTv01";
         // address permit2 = vm.envAddress("PERMIT2");
         address permit2 = 0x000000000022D473030F116dDEE9F6B43aC78BA3;
         // address proxyAdminOwner = vm.envOr("PROXY_ADMIN_OWNER", address(0));
         // address owner = vm.envAddress("ROUTER_OWNER");
         address proxyAdminOwner = getProxyAdminOwner();
         address routerOwner = getRouterOwner();
-        console2.log('deploying w owner ', routerOwner);
+        console2.log("deploying w owner ", routerOwner);
 
         vm.startBroadcast(deployerPrivateKey);
 
@@ -39,9 +37,7 @@ contract DeployGhostGateway is DecentScript {
 
         address routerImpl = address(new GhostGateway{salt: keccak256(abi.encode(ROUTER_SALT))}(permit2));
         TransparentUpgradeableProxy proxy = new TransparentUpgradeableProxy{salt: keccak256(abi.encode(ROUTER_SALT))}(
-            routerImpl,
-            address(proxyAdmin),
-            abi.encodeWithSelector(GhostGateway.initialize.selector, routerOwner)
+            routerImpl, address(proxyAdmin), abi.encodeWithSelector(GhostGateway.initialize.selector, routerOwner)
         );
 
         vm.stopBroadcast();
@@ -57,16 +53,17 @@ contract DeployGhostMessenger is DecentScript {
     function run() public {
         uint256 deployerPrivateKey = vm.envUint("DEPLOYER_PK");
         uint256 chainId = block.chainid;
-        string memory ROUTER_SALT = 'GHOSTv01';
+        string memory ROUTER_SALT = "GHOSTv01";
         address hub7683 = getRouterProxy(chainId);
         address relayer = getRelayer();
         address fee_validator = getFeeSigner();
         address routerOwner = getRouterOwner();
 
         vm.startBroadcast(deployerPrivateKey);
-        GMAdapter gmMessenger = new GMAdapter{salt: keccak256(abi.encode(ROUTER_SALT))}(hub7683, relayer, routerOwner, fee_validator);
+        GMAdapter gmMessenger =
+            new GMAdapter{salt: keccak256(abi.encode(ROUTER_SALT))}(hub7683, relayer, routerOwner, fee_validator);
         vm.stopBroadcast();
-        console2.log('deployed gmAdapter with address: ', address(gmMessenger));
+        console2.log("deployed gmAdapter with address: ", address(gmMessenger));
     }
 }
 
@@ -149,7 +146,7 @@ contract DeployHyperlaneMessenger is DecentScript {
 
         for (uint256 i = 0; i < domains.length; i++) {
             // amount is based on gas report from tests multiply 2
-            
+
             HyperlaneMessenger(address(hyperlaneProxy)).addDomain(chainIds[i], domains[i]);
             // can comment out if want to, tldr is will make this the default messenger for the chains
             GhostGateway(hub7683).addDefaultMessenger(chainIds[i], address(hyperlaneProxy));
