@@ -81,7 +81,7 @@ contract Link is DecentScript {
         for (uint256 i = 0; i < chainIds.length; i++) {
             uint256 dstChainId = chainIds[i];
             address dstGmAdapter = getGmAdapter(dstChainId);
-            GhostGateway(hub7683).addDefaultMessenger(dstChainId, address(gmAddress));
+            GhostGateway(hub7683).addDefaultMessenger(dstChainId, address(dstGmAdapter));
             ghostSrc.setPeer(dstChainId, dstGmAdapter);
         }
         GhostGateway(hub7683).addApprovedRouter(gmAddress);
