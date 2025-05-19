@@ -14,9 +14,9 @@
       "chainId": 42161,
       "gmAdapter": "0x3E75cB00b3144FA9c2575b1742340911E1EF983d",
       "messengers": [{
-        "implementation": "0xAE3C03D9785542211AAd9D7E1879121a69dAa12b",
+        "implementation": "0x0000000000000000000000000000000000000000",
         "messengerName": "hyperlane",
-        "messengerProxy": "0x17e973DA222aF30257Ab8793a28902db0E1DaA4E"
+        "messengerProxy": "0x0000000000000000000000000000000000000000"
       }]
   },
   {
@@ -29,9 +29,9 @@
     "chainId": 8453,
     "gmAdapter": "0x3E75cB00b3144FA9c2575b1742340911E1EF983d",
     "messengers": [{
-      "implementation": "0x6B27Aa0aFa85922455e4D3c39C0B0959ac84B343",
+      "implementation": "0x0000000000000000000000000000000000000000",
       "messengerName": "hyperlane",
-      "messengerProxy": "0x22088A1178C0B8Fc19B1E2566756EBa590AD8BC9"
+      "messengerProxy": "0x0000000000000000000000000000000000000000"
     }]
   },
   {
@@ -44,9 +44,9 @@
     "chainId": 480,
     "gmAdapter": "0x3E75cB00b3144FA9c2575b1742340911E1EF983d",
     "messengers": [{
-      "implementation": "0xf2091bc117bca6566e5dDb68fF6e864BC9f2fF8c",
+      "implementation": "0x0000000000000000000000000000000000000000",
       "messengerName": "hyperlane",
-      "messengerProxy": "0xDf8d6646fd43DBc2b2809dAF32DFb9B0A7F75941"
+      "messengerProxy": "0x0000000000000000000000000000000000000000"
     }]
   },
   {
@@ -59,9 +59,9 @@
     "chainId": 33139,
     "gmAdapter": "0x3E75cB00b3144FA9c2575b1742340911E1EF983d",
     "messengers": [{
-      "implementation": "0xf2091bc117bca6566e5dDb68fF6e864BC9f2fF8c",
+      "implementation": "0x0000000000000000000000000000000000000000",
       "messengerName": "hyperlane",
-      "messengerProxy": "0xDf8d6646fd43DBc2b2809dAF32DFb9B0A7F75941"
+      "messengerProxy": "0x0000000000000000000000000000000000000000"
     }]
   },
   {
@@ -74,9 +74,9 @@
     "chainId": 466,
     "gmAdapter": "0x3E75cB00b3144FA9c2575b1742340911E1EF983d",
     "messengers": [{
-      "implementation": "0xf2091bc117bca6566e5dDb68fF6e864BC9f2fF8c",
+      "implementation": "0x0000000000000000000000000000000000000000",
       "messengerName": "hyperlane",
-      "messengerProxy": "0xDf8d6646fd43DBc2b2809dAF32DFb9B0A7F75941"
+      "messengerProxy": "0x0000000000000000000000000000000000000000"
     }]
   },
   {
@@ -89,9 +89,39 @@
     "chainId": 55244,
     "gmAdapter": "0x3E75cB00b3144FA9c2575b1742340911E1EF983d",
     "messengers": [{
-      "implementation": "0x4d5ceB5F43bbe8A821b7bD5716f562Ffdc689813",
+      "implementation": "0x0000000000000000000000000000000000000000",
       "messengerName": "hyperlane",
-      "messengerProxy": "0x8D2C0B01f1ea92A8A7E76cB5F31c3749A3b1E880"
+      "messengerProxy": "0x0000000000000000000000000000000000000000"
+    }]
+  },
+  {
+    "name": "eventum",
+    "routerProxy": "0xDF6824852268f26fC91111776AE39012297F678C",
+    "implementation": "0x2A345559ae5D02D17371e91E7416F4bA0Fa08680",
+    "proxyAdmin": "0x28e750Ce73B358D442127093Fce53bd71fB20D29",
+    "mailbox": "0x0000000000000000000000000000000000000000",
+    "domain": 161803,
+    "chainId": 161803,
+    "gmAdapter": "0x3E75cB00b3144FA9c2575b1742340911E1EF983d",
+    "messengers": [{
+      "implementation": "0x0000000000000000000000000000000000000000",
+      "messengerName": "hyperlane",
+      "messengerProxy": "0x0000000000000000000000000000000000000000"
+    }]
+  },
+  {
+    "name": "sophon",
+    "routerProxy": "0x0000000000000000000000000000000000000000",
+    "implementation": "0x0000000000000000000000000000000000000000",
+    "proxyAdmin": "0x0000000000000000000000000000000000000000",
+    "mailbox": "0x0000000000000000000000000000000000000000",
+    "domain": 50104,
+    "chainId": 50104,
+    "gmAdapter": "0x0000000000000000000000000000000000000000",
+    "messengers": [{
+      "implementation": "0x0000000000000000000000000000000000000000",
+      "messengerName": "hyperlane",
+      "messengerProxy": "0x0000000000000000000000000000000000000000"
     }]
   }
 ]
