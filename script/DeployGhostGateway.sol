@@ -94,6 +94,31 @@ contract Link is DecentScript {
     }
 }
 
+contract LinkOneChain is DecentScript {
+    function run() public {
+        // ADD GHOST ADDRESS HERE FOR CHAIN:
+        uint256 chainId = block.chainid;
+        address gmAddress = getGmAdapter(chainId);
+        GMAdapter ghostSrc = GMAdapter(gmAddress);
+        address hub7683 = getRouterProxy(chainId);
+        // uint256[] memory chainIds = getChainIds(chainId);
+        uint256 deployerPrivateKey = vm.envUint("DEPLOYER_PK");
+
+        vm.startBroadcast(deployerPrivateKey);
+        uint256 dstChainId = 161803;
+        address dstGmAdapter = getGmAdapter(dstChainId);
+        GhostGateway(hub7683).addDefaultMessenger(dstChainId, address(dstGmAdapter));
+        ghostSrc.setPeer(dstChainId, dstGmAdapter);
+
+        vm.stopBroadcast();
+        // GhostGateway(hub7683).addApprovedRouter(gmAddress);
+        // ghostSrc.addDefaultMessenger(srcChainId, address(gmSrc));
+        // ghostSrc.addApprovedRouter(address(gmSrc));
+        // ghostSrc.addApprovedRouter(address(gmDst));
+        // gmSrc.setPeer(dstChainId, address(gmDst));
+    }
+}
+
 contract ConnectHyperlaneMessenger is DecentScript {
     function run() public {
         uint256 deployerPrivateKey = vm.envUint("DEPLOYER_PK");
