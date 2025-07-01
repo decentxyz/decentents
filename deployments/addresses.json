@@ -110,6 +110,36 @@
     }]
   },
   {
+    "name": "ethereum",
+    "routerProxy": "0xDF6824852268f26fC91111776AE39012297F678C",
+    "implementation": "0x2A345559ae5D02D17371e91E7416F4bA0Fa08680",
+    "proxyAdmin": "0x28e750Ce73B358D442127093Fce53bd71fB20D29",
+    "mailbox": "0x0000000000000000000000000000000000000000",
+    "domain": 1,
+    "chainId": 1,
+    "gmAdapter": "0x3E75cB00b3144FA9c2575b1742340911E1EF983d",
+    "messengers": [{
+      "implementation": "0x0000000000000000000000000000000000000000",
+      "messengerName": "hyperlane",
+      "messengerProxy": "0x0000000000000000000000000000000000000000"
+    }]
+  },
+  {
+    "name": "optimism",
+    "routerProxy": "0xDF6824852268f26fC91111776AE39012297F678C",
+    "implementation": "0x2A345559ae5D02D17371e91E7416F4bA0Fa08680",
+    "proxyAdmin": "0x28e750Ce73B358D442127093Fce53bd71fB20D29",
+    "mailbox": "0x0000000000000000000000000000000000000000",
+    "domain": 10,
+    "chainId": 10,
+    "gmAdapter": "0x3E75cB00b3144FA9c2575b1742340911E1EF983d",
+    "messengers": [{
+      "implementation": "0x0000000000000000000000000000000000000000",
+      "messengerName": "hyperlane",
+      "messengerProxy": "0x0000000000000000000000000000000000000000"
+    }]
+  },
+  {
     "name": "sophon",
     "routerProxy": "0x0C96a28915a444920F6aeff47475626688Ba0b7b",
     "implementation": "0x1d2b199cAA25f401A37cC226eA5070e17C7721Be",
